@@ -200,7 +200,9 @@ Use the aggregate endpoint `api/sv.php` when you don't want to distinguish platf
 curl "https://your-server-domain/api/sv.php?url=https://v.douyin.com/xxxx/"
 ```
 
-- Platform keywords and per-platform API paths are maintained in the config block at the top of `api/sv.php`. By default it calls the per-platform APIs deployed **on the same site**; change a path to a full URL to forward to another host;
+- Routing uses the host of the first URL in the share text. Maintain host and short-link rules in `api/ShareUrl.php`. Set local endpoint paths or full URLs at the top of `api/sv.php`.
+- Each endpoint validates its own input. Bilibili accepts `b23.tv`, `bili2233.cn` and BV/AV video pages. Known short links use HTTPS with at most three requests and same-platform targets. Unknown hosts are rejected without expansion.
+- Deploy both `api/ShareUrl.php` and `api/ShareHttp.php` with PHP's `dns_get_record` available and a trusted CA store for cURL. Short links share a five-second budget. Synchronous DNS also depends on system resolver timeouts.
 - Aggregate forwarding requires a concurrency-capable web server (Nginx/Apache + PHP-FPM both work). The built-in `php -S` server is single-process and blocks self-requests — use it only for debugging single-platform APIs.
 
 ### Example Response

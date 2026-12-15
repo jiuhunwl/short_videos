@@ -7,6 +7,10 @@
  *@Api: api.bugpk.com
  *@tip: 微博视频去水印解析（非文章视频图文解析）
  */
+
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/ShareUrl.php';
+
 @set_time_limit(90);
 @ini_set('max_execution_time', '90');
 header("Access-Control-Allow-Origin: *");
@@ -35,54 +39,22 @@ function main()
 
 function extractVideoId($url)
 {
-    $id = '';
-
-    if (strpos($url, 'video.weibo.com/show') !== false) {
-        $parsedUrl = parse_url($url);
-        if (isset($parsedUrl['query'])) {
-            parse_str($parsedUrl['query'], $queryParams);
-            $id = $queryParams['fid'] ?? '';
-        }
-    } else if (strpos($url, 'weibo.com/tv/') !== false) {
-        $parsedUrl = parse_url($url);
-        if (isset($parsedUrl['query'])) {
-            parse_str($parsedUrl['query'], $queryParams);
-            $id = $queryParams['fid'] ?? '';
-        }
-        if (empty($id)) {
-            $pattern = '/weibo\.com\/tv\/(show|v)\/([^?&]+)/';
-            preg_match($pattern, $url, $matches);
-            $id = $matches[2] ?? '';
-        }
-    } else if (strpos($url, 't.cn/') !== false) {
-        $redirectUrl = getRedirectUrl($url);
-        $id = !empty($redirectUrl) ? extractVideoId($redirectUrl) : '';
+    $url = ShareUrl::resolve($url, 'weibo');
+    if (!$url) {
+        return '';
     }
-
-    return $id;
-}
-
-function getRedirectUrl($url)
-{
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_NOBODY, true);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-    curl_setopt($ch, CURLOPT_TIMEOUT, TIMEOUT);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, CONNECTION_TIMEOUT);
-    curl_setopt($ch, CURLOPT_NOSIGNAL, 1);
-    curl_setopt($ch, CURLOPT_LOW_SPEED_LIMIT, 256);
-    curl_setopt($ch, CURLOPT_LOW_SPEED_TIME, 8);
-    curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-
-    curl_exec($ch);
-    $redirectUrl = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
-    curl_close($ch);
-
-    return $redirectUrl;
+    $parts = parse_url($url);
+    $path = $parts['path'] ?? '';
+    if (($parts['host'] === 'video.weibo.com' && rtrim($path, '/') === '/show') || str_starts_with($path, '/tv/')) {
+        parse_str($parts['query'] ?? '', $params);
+        if (!empty($params['fid']) && is_string($params['fid'])) {
+            return $params['fid'];
+        }
+        if (preg_match('~^/tv/(?:show|v)/([^/]+)/?$~', $path, $matches)) {
+            return $matches[1];
+        }
+    }
+    return '';
 }
 
 function getRequestHeaders()

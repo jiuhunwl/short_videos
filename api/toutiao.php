@@ -7,6 +7,10 @@
  * @Api: api.bugpk.com
  * @tip: 今日头条去水印解析
  */
+
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/ShareUrl.php';
+
 header("Access-Control-Allow-Origin: *");
 header('Content-type: application/json');
 function toutiao($url)
@@ -86,26 +90,11 @@ function toutiao($url)
 
 function extractId($url)
 {
-    $headers = get_headers($url, true);
-    if ($headers === false) {
-        // 如果获取头信息失败，直接使用原始 URL
-        $loc = $url;
-    } else {
-        // 处理重定向头可能是数组的情况
-        if (isset($headers['Location']) && is_array($headers['Location'])) {
-            $loc = end($headers['Location']);
-        } else {
-            $loc = $headers['Location'] ?? $url;
-        }
+    $url = ShareUrl::resolve($url, 'toutiao');
+    if ($url && preg_match('~^/(?:video/|article/|group/|w/|i|a)?([0-9]+)/?$~', parse_url($url, PHP_URL_PATH), $id)) {
+        return $id[1];
     }
-
-    // 确保 $loc 是字符串
-    if (!is_string($loc)) {
-        $loc = strval($loc);
-    }
-
-    preg_match('/[0-9]+|(?<=video\/)[0-9]+/', $loc, $id);
-    return !empty($id) ? $id[0] : null;
+    return null;
 }
 
 

@@ -10,6 +10,9 @@
  *       与 api/douyin-cloudflare workers/workers.js 逻辑保持一致
  */
 
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/../ShareUrl.php';
+
 class DouyinParser
 {
     /** 详情接口：免 Cookie、免签名，视频返回 play_addr.uri + bit_rate，图集返回 images[].url_list，实况另含 images[].video */
@@ -39,18 +42,13 @@ class DouyinParser
             return $this->output(400, '请输入抖音链接');
         }
 
-        $url = $this->extractShareUrl($input);
+        $url = ShareUrl::extract($input);
         if (!$url) {
             return $this->output(400, '未在文本中识别到有效链接');
         }
 
-        // 短链或无 ID 的链接先跟随重定向拿真实地址
-        $host = strtolower((string)parse_url($url, PHP_URL_HOST));
-        if ($host === 'v.douyin.com' || strpos($host, 'douyin.com') === false || !$this->extractAwemeId($url)) {
-            $url = $this->resolveRedirect($url);
-        }
-
-        $awemeId = $this->extractAwemeId($url);
+        $url = ShareUrl::resolve($url, 'douyin', self::DESKTOP_UA);
+        $awemeId = $url ? $this->extractAwemeId($url) : null;
         if (!$awemeId) {
             return $this->output(400, '链接格式错误，无法提取作品 ID');
         }
@@ -109,57 +107,6 @@ class DouyinParser
     }
 
     /**
-     * 从分享文本中提取首个 http(s) 链接
-     */
-    private function extractShareUrl($text)
-    {
-        if (preg_match('/https?:\/\/[^\s\"\'<>]+/i', $text, $matches)) {
-            // 去掉行尾跟随的引号或中英文标点，避免分享文本残留符号进入链接
-            return rtrim($matches[0], '\'"，。；,.;');
-        }
-        return null;
-    }
-
-    /**
-     * 跟随重定向获取真实链接（get_headers 优先，cURL 兜底）
-     */
-    private function resolveRedirect($url)
-    {
-        stream_context_set_default([
-            'http' => ['method' => 'GET', 'header' => 'User-Agent: ' . self::DESKTOP_UA],
-        ]);
-
-        $headers = @get_headers($url, 1);
-        if (isset($headers['Location'])) {
-            $locations = is_array($headers['Location']) ? $headers['Location'] : [$headers['Location']];
-            foreach ($locations as $location) {
-                if ($this->extractAwemeId((string)$location)) {
-                    return $location;
-                }
-            }
-            return $locations[0];
-        }
-
-        // 兜底：cURL 跟随重定向取最终地址
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_USERAGENT => self::DESKTOP_UA,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HEADER => true,
-            CURLOPT_NOBODY => true,
-            CURLOPT_TIMEOUT => 10,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
-        ]);
-        curl_exec($ch);
-        $realUrl = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-        curl_close($ch);
-
-        return $realUrl !== '' ? $realUrl : $url;
-    }
-
-    /**
      * 提取作品 ID：先查常见查询参数，再取路径末段（与 workers 版 getVideoId 一致）
      */
     private function extractAwemeId($url)
@@ -172,7 +119,7 @@ class DouyinParser
         if (!empty($parts['query'])) {
             parse_str($parts['query'], $query);
             foreach (['vid', 'id', 'modal_id', 'v', 's', 'pid'] as $key) {
-                if (!empty($query[$key]) && is_scalar($query[$key])) {
+                if (isset($query[$key]) && is_string($query[$key]) && preg_match('/^[1-9][0-9]{15,19}$/D', $query[$key])) {
                     return (string)$query[$key];
                 }
             }

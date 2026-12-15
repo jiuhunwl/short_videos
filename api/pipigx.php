@@ -7,6 +7,10 @@
 *@Api: api.bugpk.com
 *@tip: 皮皮搞笑去水印解析
 */
+
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/ShareUrl.php';
+
 // 设置响应头为 JSON 格式，使用 UTF-8 编码
 header("content-type:application/json; charset=utf-8");
 
@@ -34,13 +38,14 @@ function formatResponse($code = 200, $msg = '解析成功', $data = [])
 function extractParamsFromUrl($url)
 {
     $parsedUrl = parse_url($url);
-    if (!isset($parsedUrl['query'])) {
-        return false;
+    parse_str($parsedUrl['query'] ?? '', $params);
+    // 兼容直接调用时未编码的 &pid= 或 &mid=，原链接内的参数优先。
+    if (isset($_GET['url'])) {
+        $params += $_GET;
     }
-    parse_str($parsedUrl['query'], $params);
     $pid = $params['pid'] ?? null;
     $mid = $params['mid'] ?? null;
-    if ($pid === null || $mid === null) {
+    if (!is_string($pid) || !is_string($mid) || !preg_match('/^[0-9]+$/D', $pid) || !preg_match('/^[0-9]+$/D', $mid)) {
         return false;
     }
     return ['pid' => $pid, 'mid' => $mid];
@@ -116,7 +121,7 @@ function processApiResponse($apiResponse)
 // 获取 URL 参数
 $url = null;
 if (isset($_GET['url'])) {
-    $url = $_SERVER['REQUEST_URI'];
+    $url = $_GET['url'];
 } elseif (isset($_POST['url'])) {
     $url = $_POST['url'];
 }
@@ -127,7 +132,7 @@ if ($url === null) {
 }
 
 // 提取参数
-$params = extractParamsFromUrl($url);
+$params = ShareUrl::platform($url) === 'pipigx' ? extractParamsFromUrl($url) : false;
 if ($params === false) {
     http_response_code(400);
     echo json_encode(formatResponse(400, '提取参数出错'), 480);

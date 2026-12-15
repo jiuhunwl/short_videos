@@ -9,48 +9,42 @@
  * @tip: 短视频聚合解析：一个入口自动识别平台，转发到对应的单平台解析接口
  */
 
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/ShareUrl.php';
+
 header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
 
 // ==================== 配置区域 ====================
-// 平台关键词与对应单平台接口的路径（相对本文件所在目录）。
+// 平台域名见 ShareUrl.php。以下为单平台接口的路径（相对本文件所在目录）。
 // 如需转发到其他站点，将 path 改为完整 URL 即可，
 // 例如 'https://api.bugpk.com/api/douyin/douyin.php'。
 $platforms = [
     'douyin' => [
-        'keywords' => ['douyin', 'iesdouyin'],
         'path' => 'douyin/douyin.php',
     ],
     'kuaishou' => [
-        'keywords' => ['kuaishou'],
         'path' => 'kuaishou/ksjx.php',
     ],
     'xiaohongshu' => [
-        'keywords' => ['xhs', 'xiaohongshu'],
         'path' => 'xiaohongshu/xhsjx.php',
     ],
     'bilibili' => [
-        'keywords' => ['bilibili', 'b23'],
         'path' => 'bilibili/bilibili.php',
     ],
     'weibo' => [
-        'keywords' => ['weibo'],
         'path' => 'weibo.php',
     ],
     'toutiao' => [
-        'keywords' => ['toutiao'],
         'path' => 'toutiao.php',
     ],
     'pipixia' => [
-        'keywords' => ['pipix'],
         'path' => 'ppxia.php',
     ],
     'pipigx' => [
-        'keywords' => ['ippzone', 'pipigx'],
         'path' => 'pipigx.php',
     ],
     'zuiyou' => [
-        'keywords' => ['izuiyou'],
         'path' => 'zuiyou.php',
     ],
 ];
@@ -78,33 +72,6 @@ function outputJson($data, $statusCode = 200)
     http_response_code($statusCode);
     echo json_encode($data, 480);
     exit;
-}
-
-/**
- * 从输入中提取首个 http(s) 链接（支持整段分享文本）
- */
-function extractShareUrl($text)
-{
-    if (preg_match('/https?:\/\/[^\s"\'<>]+/i', $text, $matches)) {
-        return rtrim($matches[0], '\'"，。；,.;');
-    }
-    return null;
-}
-
-/**
- * 根据关键词匹配平台配置
- */
-function matchPlatform($text, $platforms)
-{
-    $lower = strtolower($text);
-    foreach ($platforms as $config) {
-        foreach ($config['keywords'] as $keyword) {
-            if (strpos($lower, $keyword) !== false) {
-                return $config;
-            }
-        }
-    }
-    return null;
 }
 
 /**
@@ -239,17 +206,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $url = trim(urldecode(substr($fullUrl, $urlParamPos + 4)));
     }
 } else {
-    $url = trim($_POST['url'] ?? '');
+    $url = is_string($_POST['url'] ?? null) ? trim($_POST['url']) : '';
 }
-if (!$url && isset($_GET['url'])) {
+if (!$url && is_string($_GET['url'] ?? null)) {
     $url = trim($_GET['url']);
 }
 
-if ($url === '' || ($shareUrl = extractShareUrl($url)) === null) {
+if (!$url || ($shareUrl = ShareUrl::extract($url)) === null) {
     outputJson(['code' => 400, 'msg' => '请输入有效的链接', 'data' => []], 200);
 }
 
-$platform = matchPlatform($url, $platforms);
+$platform = $platforms[ShareUrl::platform($shareUrl)] ?? null;
 if (!$platform) {
     outputJson(['code' => 201, 'msg' => '不支持您输入的链接平台', 'data' => []], 200);
 }
