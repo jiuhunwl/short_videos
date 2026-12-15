@@ -7,6 +7,11 @@
  * @Api: api.bugpk.com
  * @tip: 快手链接解析核心类
  */
+
+use ShortVideo\ShareUrl;
+use ShortVideo\ShareHttp;
+require_once __DIR__ . '/../ShareUrl.php';
+
 class KuaishouSpider
 {
     private $cookie;
@@ -26,22 +31,23 @@ class KuaishouSpider
     public function analyze(string $url): array
     {
         // 1. 获取重定向后的URL
-        $redirectUrl = $this->getRedirectedUrl($url);
+        $redirectUrl = ShareUrl::resolve($url, 'kuaishou', $this->userAgent);
         if (empty($redirectUrl)) {
             return ['code' => 400, 'msg' => '无法获取有效链接'];
         }
 
-        // 2. 获取页面内容
+        // 2. 只请求作品页，查询参数不参与路径匹配
+        [$contentType, $contentId] = $this->extractContentIdAndType(parse_url($redirectUrl, PHP_URL_PATH));
+        if (empty($contentId)) {
+            return ['code' => 400, 'msg' => '无法识别的链接类型'];
+        }
+
+        // 3. 获取页面内容
         $pageContent = $this->curlRequest($redirectUrl);
         if ($pageContent === false) {
             return ['code' => 500, 'msg' => '页面内容获取失败'];
         }
 
-        // 3. 识别类型和ID
-        [$contentType, $contentId] = $this->extractContentIdAndType($redirectUrl);
-        if (empty($contentId)) {
-            return ['code' => 400, 'msg' => '无法识别的链接类型'];
-        }
         // 4. 尝试解析 (INIT_STATE 优先，其次 APOLLO_STATE)
         $result = $this->extractFromInitState($pageContent)
             ?? $this->extractFromApolloState($pageContent, $contentId, $contentType);
@@ -259,28 +265,6 @@ class KuaishouSpider
         return $filtered;
     }
 
-    private function getRedirectedUrl(string $url): ?string
-    {
-        $ch = curl_init();
-        curl_setopt_array($ch, [
-            CURLOPT_URL => $url,
-            CURLOPT_NOBODY => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_USERAGENT => $this->userAgent,
-            CURLOPT_TIMEOUT => $this->timeout
-        ]);
-        curl_exec($ch);
-        $finalUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-        if (curl_errno($ch)) {
-            $finalUrl = null;
-        }
-        curl_close($ch);
-        return $finalUrl;
-    }
-
     private function curlRequest(string $url)
     {
         $headers = [
@@ -297,17 +281,16 @@ class KuaishouSpider
             'sec-ch-ua: "Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',
             'sec-ch-ua-mobile: ?0',
             'sec-ch-ua-platform: "Windows"',
-            'Cookie: ' . $this->cookie
         ];
+        if (in_array(parse_url($url, PHP_URL_HOST), ['kuaishou.com', 'www.kuaishou.com', 'm.kuaishou.com'], true)) {
+            $headers[] = 'Cookie: ' . $this->cookie;
+        }
 
-        $ch = curl_init($url);
+        $ch = ShareHttp::open($url, hrtime(true) + min(10, $this->timeout) * 1_000_000_000);
+        if (!$ch) {
+            return false;
+        }
         curl_setopt_array($ch, [
-            CURLOPT_HEADER => false,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_AUTOREFERER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
             CURLOPT_USERAGENT => $this->userAgent,
             CURLOPT_HTTPHEADER => $headers
         ]);
@@ -318,15 +301,8 @@ class KuaishouSpider
 
     private function extractContentIdAndType(string $url): array
     {
-        $patterns = [
-            'short-video' => '/short-video\/([^?]+)/',
-            'long-video' => '/long-video\/([^?]+)/',
-            'photo' => '/photo\/([^?]+)/'
-        ];
-        foreach ($patterns as $type => $pattern) {
-            if (preg_match($pattern, $url, $matches)) {
-                return [$type, $matches[1]];
-            }
+        if (preg_match('~^/(?:fw/)?(short-video|long-video|photo)/([a-zA-Z0-9_-]+)/?$~D', $url, $matches)) {
+            return [$matches[1], $matches[2]];
         }
         return ['', ''];
     }

@@ -7,6 +7,10 @@
  * @Api: api.bugpk.com
  * @tip: 皮皮虾去水印解析
  */
+
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/ShareUrl.php';
+
 header("Access-Control-Allow-Origin: *");
 // 设置响应头为 JSON 格式
 header('content-type:application/json; charset=utf-8');
@@ -39,25 +43,6 @@ function initCurlOptions($ch, $url, $header = null, $data = null)
     return $ch;
 }
 
-// 获取重定向后的 URL
-function getRedirectUrl($url)
-{
-    $ch = curl_init();
-    $ch = initCurlOptions($ch, $url);
-    curl_setopt($ch, CURLOPT_NOBODY, true);
-
-    $result = curl_exec($ch);
-    if ($result === false) {
-        $error = curl_error($ch);
-        curl_close($ch);
-        throw new Exception("Curl error while getting redirect URL: $error");
-    }
-
-    $redirectUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-    curl_close($ch);
-    return $redirectUrl;
-}
-
 // 执行 CURL 请求
 function curl($url, $header = null, $data = null)
 {
@@ -78,10 +63,8 @@ function curl($url, $header = null, $data = null)
 function pipixia($url)
 {
     try {
-        $url = getRedirectUrl($url);
-        $newurl = getRedirectUrl($url);
-        preg_match('/item\/(.*)\?/', $url, $id);
-        if (!isset($id[1])) {
+        $url = ShareUrl::resolve($url, 'pipixia');
+        if (!$url || !preg_match('~^/(?:ppx/)?item/([0-9]+)/?$~', parse_url($url, PHP_URL_PATH), $id)) {
             return ['code' => 404, 'msg' => '无法从 URL 中提取视频 ID'];
         }
 

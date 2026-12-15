@@ -195,7 +195,9 @@ curl "https://api.bugpk.com/api/douyin/douyin.php?url=https://v.douyin.com/xxxx/
 curl "https://你的服务器地址/api/sv.php?url=https://v.douyin.com/xxxx/"
 ```
 
-- 平台关键词、单平台接口路径均在 `api/sv.php` 顶部配置区维护，默认调用**本站部署目录**下的单平台接口，也可改为完整 URL 转发到其他站点；
+- 仅按分享文本中首个 URL 的主机名分发。作品域名和短链规则见 `api/ShareUrl.php`，接口路径仍在 `api/sv.php` 顶部配置，默认调用本站接口，也可填写完整 URL。
+- 各单平台接口独立校验。B 站支持 `b23.tv`、`bili2233.cn` 和 BV/AV 视频页。已知短链使用 HTTPS，最多请求 3 跳，只接受同一平台的目标。未知域名不展开。
+- 部署时保留 `api/ShareUrl.php`、`api/ShareHttp.php`，确保 PHP 可用 `dns_get_record` 且 cURL 信任系统 CA。短链共用 5 秒预算，同步 DNS 查询另受系统超时设置影响。
 - 聚合转发需要 Web 服务器支持并发（Nginx/Apache + PHP-FPM 均可）；`php -S` 内置服务器为单进程，自请求会阻塞，仅建议用于单平台接口的本地调试。
 
 ### 响应示例

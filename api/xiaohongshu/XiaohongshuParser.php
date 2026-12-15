@@ -8,6 +8,10 @@
 *@tip: 整合图文、视频、实况解析
 */
 
+use ShortVideo\ShareUrl;
+use ShortVideo\ShareHttp;
+require_once __DIR__ . '/../ShareUrl.php';
+
 class XiaohongshuParser
 {
     private $headers;
@@ -48,14 +52,11 @@ class XiaohongshuParser
      */
     private function request($url, $customHeaders = [], $returnHeader = false)
     {
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $ch = ShareHttp::open($url, hrtime(true) + 10_000_000_000);
+        if (!$ch) {
+            return false;
+        }
         curl_setopt($ch, CURLOPT_ENCODING, 'gzip,deflate');
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
 
         $headers = array_merge($this->headers, $customHeaders);
         if ($this->cookie) {
@@ -79,72 +80,12 @@ class XiaohongshuParser
     }
 
     /**
-     * 获取重定向后的真实链接
-     */
-    private function getRealUrl($url)
-    {
-        // 方案一：优先使用 get_headers，因为它能处理某些 cURL 无法处理的 302 跳转
-        // 设置 User-Agent 模拟浏览器
-        stream_context_set_default([
-            'http' => [
-                'method' => 'GET',
-                'header' => "User-Agent: " . $this->userAgent
-            ]
-        ]);
-
-        // 抑制错误输出，防止域名无法解析时报错
-        $headers = @get_headers($url, 1);
-
-        if (isset($headers['Location'])) {
-            $location = $headers['Location'];
-            // 如果是数组（多次跳转），通常第一个就是目标链接，后续可能是跳转到登录页
-            if (is_array($location)) {
-                // 优先寻找包含 item/note/explore 等 ID 特征的链接
-                foreach ($location as $loc) {
-                    if ($this->extractId($loc)) {
-                        return $loc;
-                    }
-                }
-                // 如果没找到特征链接，返回第一个
-                return $location[0];
-            }
-            return $location;
-        }
-
-        // 方案二：如果 get_headers 失败，尝试 cURL 作为备选
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_USERAGENT, $this->userAgent);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_HEADER, true);
-        curl_setopt($ch, CURLOPT_NOBODY, true); // 只需要头信息
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-
-        curl_exec($ch);
-        $realUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-        curl_close($ch);
-
-        return $realUrl ?: $url;
-    }
-
-    /**
      * 提取ID
      */
     private function extractId($url)
     {
-        $patterns = [
-            '/discovery\/item\/([a-zA-Z0-9]+)/',
-            '/explore\/([a-zA-Z0-9]+)/',
-            '/item\/([a-zA-Z0-9]+)/',
-            '/note\/([a-zA-Z0-9]+)/',
-        ];
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $url, $matches)) {
-                return $matches[1];
-            }
+        if (preg_match('~^/(?:discovery/item|explore|item|note)/([a-zA-Z0-9]+)/?$~D', $url, $matches)) {
+            return $matches[1];
         }
         return null;
     }
@@ -158,23 +99,9 @@ class XiaohongshuParser
             return $this->output(400, '请输入小红书链接');
         }
 
-        // 预处理：将 xhs.com 替换为 xhslink.com
-        // 某些情况下分享链接可能是 xhs.com，直接访问可能无法正确跳转，需转换为 xhslink.com
-        $url = str_replace('xhs.com', 'xhslink.com', $url);
-
-        // 处理链接逻辑：参考 xhsjx.php
-        $domain = parse_url($url, PHP_URL_HOST);
-        if ($domain == 'www.xiaohongshu.com') {
-            $id = $this->extractId($url);
-        } else {
-            // 如果不是主域名，则认为是短链接或需要重定向的链接
-            $url = $this->getRealUrl($url);
-            $id = $this->extractId($url);
-        }
-
+        $url = ShareUrl::resolve($url, 'xiaohongshu', $this->userAgent);
+        $id = $url ? $this->extractId(parse_url($url, PHP_URL_PATH)) : null;
         if (!$id) {
-            // 尝试从 query 参数中再次查找 (某些情况下 URL 结构可能不同)
-            // 比如 ?business_id=xxx
             return $this->output(400, '链接格式错误，无法提取ID。处理后的链接: ' . $url);
         }
 

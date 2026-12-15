@@ -8,6 +8,9 @@
  * @tip: bilibili作品视频&作品视频合集解析-新版
  */
 
+use ShortVideo\ShareUrl;
+require_once __DIR__ . '/../ShareUrl.php';
+
 class BilibiliParser
 {
     private $cookie;
@@ -32,27 +35,20 @@ class BilibiliParser
             return $this->jsonResponse(['code' => 201, 'msg' => '链接不能为空！']);
         }
 
-        $url = $this->cleanUrlParameters($url);
-        $bvid = $this->extractBvid($url);
-
-        if (!$bvid) {
-            return $this->jsonResponse(['code' => -1, 'msg' => "视频链接好像不太对！"], 480); // 480 was used in original code logic path for errors
+        $id = ShareUrl::bilibiliId($url);
+        if (!$id) {
+            return $this->jsonResponse(['code' => -1, 'msg' => "视频链接好像不太对！"]);
         }
 
-        if (strpos($bvid, '/video/') === false && strpos($bvid, 'BV') !== 0) {
-            // Basic validation fallback, though extractBvid usually handles this
-            // Original code logic: if (strpos($bvid, '/video/') === false) exit...
-            // But my extractBvid might strip /video/. Let's trust extractBvid but ensure we have something.
-            // If extractBvid returns clean string, check if it looks like a video ID?
-            // Actually, original code checks for /video/ in the *path* before replacing it.
-        }
-
-        // Fetch View Info
-        $viewApiUrl = 'https://api.bilibili.com/x/web-interface/view?bvid=' . $bvid;
+        $viewApiUrl = 'https://api.bilibili.com/x/web-interface/view?' . (str_starts_with($id, 'BV') ? 'bvid=' : 'aid=') . $id;
         $jsonView = $this->request($viewApiUrl);
         $viewData = json_decode($jsonView, true);
 
         if (($viewData['code'] ?? -1) == '0') {
+            $bvid = $viewData['data']['bvid'] ?? $id;
+            if (!str_starts_with($bvid, 'BV')) {
+                return $this->jsonResponse(['code' => 0, 'msg' => "解析失败！"]);
+            }
             $pages = $viewData['data']['pages'] ?? [];
             $bilijson = [];
 
@@ -112,76 +108,13 @@ class BilibiliParser
         return json_encode($data, $options);
     }
 
-    private function cleanUrlParameters($url)
-    {
-        // Step 1: 分解URL结构
-        $parsed = parse_url($url);
-
-        // Step 2: 构建基础组件（自动解码编码字符）
-        $scheme = isset($parsed['scheme']) ? $parsed['scheme'] . '://' : '';
-        $host = $parsed['host'] ?? '';
-        $port = isset($parsed['port']) ? ':' . $parsed['port'] : '';
-        $path = isset($parsed['path']) ? rawurldecode($parsed['path']) : '';
-        $fragment = isset($parsed['fragment']) ? '#' . rawurldecode($parsed['fragment']) : '';
-
-        // Step 3: 处理国际化域名（Punycode转中文）
-        if (function_exists('idn_to_utf8') && preg_match('/^xn--/', $host)) {
-            $host = idn_to_utf8($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
-        }
-
-        // Step 4: 移除认证信息（如 user:pass@）
-        $host = preg_replace('/^.*@/', '', $host);
-
-        // 去掉路径末尾的斜杠
-        $path = rtrim($path, '/');
-
-        // Step 5: 拼接最终URL
-        return $scheme . $host . $port . $path . $fragment;
-    }
-
-    private function extractBvid($url)
-    {
-        $array = parse_url($url);
-        if (empty($array)) return null;
-
-        $host = $array['host'] ?? '';
-        $path = $array['path'] ?? '';
-        $bvid = '';
-
-        if ($host == 'b23.tv') {
-            $header = get_headers($url, true);
-            $location = $header['Location'] ?? '';
-            $redirectUrl = is_array($location) ? end($location) : $location;
-            if ($redirectUrl) {
-                $array = parse_url($redirectUrl);
-                $bvid = rtrim($array['path'] ?? '', '/');
-            }
-        } elseif ($host == 'www.bilibili.com' || $host == 'm.bilibili.com') {
-            $bvid = $path;
-        } else {
-            // Invalid host
-            return null;
-        }
-
-        // Check if it's a video link logic from original
-        if (strpos($bvid, '/video/') === false) {
-            // If the path doesn't contain /video/, maybe it's not a valid video path for this parser
-            // But let's handle the extraction first
-            // Original: if (strpos($bvid, '/video/') === false) exit error
-            return null;
-        }
-
-        $bvid = str_replace("/video/", "", $bvid);
-        return $bvid;
-    }
-
     private function request($url)
     {
         $ch = curl_init();
         $header = ['Content-type: application/json;charset=UTF-8'];
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
         curl_setopt($ch, CURLOPT_USERAGENT, $this->userAgent);
