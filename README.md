@@ -23,6 +23,7 @@
     <a href="#-安装部署">安装部署</a> •
     <a href="#-使用说明">使用说明</a> •
     <a href="#-接口文档">接口文档</a> •
+    <a href="#-生态联动">生态联动</a> •
     <a href="#-贡献指南">贡献指南</a> •
     <a href="#-联系方式">联系方式</a>
   </p>
@@ -282,6 +283,22 @@ curl "https://你的服务器地址/api/sv.php?url=https://v.douyin.com/xxxx/"
 | `400` | 请求参数错误 / 链接格式错误 |
 | `404` | 内容不存在 |
 | `500` | 上游接口请求失败 |
+
+---
+
+## 🔗 生态联动：API 计费系统
+
+本项目的解析接口可与开源 API 计费系统 **bugpkapi** 联动部署：由本项目提供各平台无水印解析能力，bugpkapi 负责 API Key、套餐、按次计费、限额与用量统计。
+
+**联动方式**：将本项目部署为上游解析服务（`api/sv.php` 聚合入口或各单平台接口），在 bugpkapi 后台配置为解析上游，对外统一通过计费网关签发 Key、扣费并转发请求。接口输入输出遵循 [视频解析统一 JSON 格式 3.0](docs/视频解析统一JSON格式3.0.md)。
+
+**配套仓库**（文档与部署指南：[bugpkapi-new-docs](https://github.com/jiuhunwl/bugpkapi-new-docs)）：
+
+| 仓库 | 说明 | 许可证 |
+|------|------|--------|
+| [bugpkapi-new-go](https://github.com/jiuhunwl/bugpkapi-new-go) | 后端服务：Go + Hertz + MySQL + Redis | AGPL-3.0 |
+| [bugpkapi-new-vue](https://github.com/jiuhunwl/bugpkapi-new-vue) | 前端：Vue 3 + Vben Admin + Vite | MIT |
+| [bugpkapi-new-docs](https://github.com/jiuhunwl/bugpkapi-new-docs) | 文档、架构说明与部署指南 | CC BY 4.0 |
 
 ---
 

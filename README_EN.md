@@ -23,6 +23,7 @@
     <a href="#-installation">Installation</a> •
     <a href="#-usage">Usage</a> •
     <a href="#-api-reference">API Reference</a> •
+    <a href="#-ecosystem">Ecosystem</a> •
     <a href="#-contributing">Contributing</a> •
     <a href="#-contact">Contact</a>
   </p>
@@ -287,6 +288,22 @@ curl "https://your-server-domain/api/sv.php?url=https://v.douyin.com/xxxx/"
 | `400` | Invalid parameters / link       |
 | `404` | Content not found               |
 | `500` | Upstream request failed         |
+
+---
+
+## 🔗 Ecosystem: API Billing System
+
+This project's parsing APIs can be deployed alongside the open-source **bugpkapi** API billing system: short_videos supplies the watermark-free parsing backend, while bugpkapi handles API keys, plans, per-call billing, quotas and usage statistics.
+
+**How it links**: deploy this project as an upstream parsing service (`api/sv.php` aggregate entry or individual platform endpoints), configure those endpoints as parsing upstreams in the bugpkapi admin panel, and expose the billing gateway externally. Request and response payloads follow the [Unified Video Parsing JSON Format 3.0](docs/Unified-Video-Parsing-JSON-Format-3.0.md).
+
+**Related repositories** (docs and deployment guide: [bugpkapi-new-docs](https://github.com/jiuhunwl/bugpkapi-new-docs)):
+
+| Repository | Description | License |
+|------------|-------------|---------|
+| [bugpkapi-new-go](https://github.com/jiuhunwl/bugpkapi-new-go) | Backend service: Go + Hertz + MySQL + Redis | AGPL-3.0 |
+| [bugpkapi-new-vue](https://github.com/jiuhunwl/bugpkapi-new-vue) | Frontend: Vue 3 + Vben Admin + Vite | MIT |
+| [bugpkapi-new-docs](https://github.com/jiuhunwl/bugpkapi-new-docs) | Docs, architecture notes and deployment guide | CC BY 4.0 |
 
 ---
 
