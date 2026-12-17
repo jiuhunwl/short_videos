@@ -21,12 +21,16 @@ $urls = cleanUrlParameters($urls);
 $array = parse_url($urls);
 if (empty($array)) {
     exit(json_encode(['code' => -1, 'msg' => "视频链接不正确"], 480));
-} elseif ($array['host'] == 'b23.tv') {
-    $header = get_headers($urls, true);
-    // 修复点：处理可能返回数组的Location头
-    $redirectUrl = is_array($header['Location']) ? end($header['Location']) : $header['Location'];
-    $array = parse_url($redirectUrl);  // 现在确保传入字符串
-    $bvid = rtrim($array['path'], '/');
+} elseif (in_array($array['host'], ['b23.tv', 'bili2233.cn', 'bili.im'], true)) {
+    // bili2233.cn 对 HEAD 返回 -404，必须使用 GET 并跟随跳转取最终地址
+    $resolved = bilibiliResolveShortUrl($urls, $useragent);
+    $redirectUrl = $resolved['url'] !== '' ? $resolved['url'] : $urls;
+    $array = parse_url($redirectUrl);
+    $bvid = rtrim((string)($array['path'] ?? ''), '/');
+    if (strpos($bvid, '/video/') === false && $resolved['body'] !== ''
+        && preg_match('/BV[0-9A-Za-z]{10}/', $resolved['body'], $bvMatch)) {
+        $bvid = $bvMatch[0];
+    }
 } elseif ($array['host'] == 'www.bilibili.com') {
     $bvid = $array['path'];
 } elseif ($array['host'] == 'm.bilibili.com') {
@@ -34,7 +38,7 @@ if (empty($array)) {
 } else {
     exit(json_encode(['code' => -1, 'msg' => "视频链接好像不太对！"], 480));
 }
-if (strpos($bvid, '/video/') === false) {
+if (strpos($bvid, '/video/') === false && !preg_match('/^(?:BV[0-9A-Za-z]+|av\d+)$/i', $bvid)) {
     exit(json_encode(['code' => -1, 'msg' => "好像不是视频链接"], 480));
 }
 
@@ -231,18 +235,112 @@ function extractBilibiliBVId($html)
 
 function bilibili($url, $header, $user_agent, $cookie)
 {
+    $cookie = bilibiliEnsureBuvidCookie($cookie);
+    $response = bilibiliRequest($url, $header, $user_agent, $cookie);
+    // B站数据中心风控：带随机 buvid3 仍返回 412 或 -352 时，换 finger/spi 的真实 buvid 重试一次
+    if ((int)$response['status'] === 412 || bilibiliIsRiskResponse($response['body'])) {
+        $realCookie = bilibiliRealBuvidCookie($user_agent, $cookie);
+        if ($realCookie !== '') {
+            $response = bilibiliRequest($url, $header, $user_agent, $realCookie);
+        }
+    }
+    return $response['body'];
+}
+
+/**
+ * @return array{status:int, body:string, url:string}
+ */
+function bilibiliRequest($url, $header, $user_agent, $cookie)
+{
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
     curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
     curl_setopt($ch, CURLOPT_USERAGENT, $user_agent);
-    curl_setopt($ch, CURLOPT_COOKIE, $cookie);
-    curl_setopt($ch, CURLOPT_BINARYTRANSFER, true);
+    if ($cookie !== '') {
+        curl_setopt($ch, CURLOPT_COOKIE, $cookie);
+    }
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+    curl_setopt($ch, CURLOPT_ENCODING, '');
     $output = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $effective = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+    if (curl_errno($ch)) {
+        $output = '';
+    }
     curl_close($ch);
-    return $output;
+    return [
+        'status' => $status,
+        'body' => is_string($output) ? $output : '',
+        'url' => $effective !== '' ? $effective : $url,
+    ];
+}
+
+/**
+ * 短链必须用 GET 跟随跳转；bili2233.cn 对 HEAD 会返回 -404
+ *
+ * @return array{status:int, body:string, url:string}
+ */
+function bilibiliResolveShortUrl($url, $user_agent)
+{
+    return bilibiliRequest(
+        $url,
+        ['Accept: text/html,application/xhtml+xml,*/*;q=0.8'],
+        $user_agent,
+        ''
+    );
+}
+
+function bilibiliRandomBuvid3()
+{
+    return sprintf(
+        '%08X-%04X-%04X-%04X-%012Xinfoc',
+        random_int(0, 0xFFFFFFFF),
+        random_int(0, 0xFFFF),
+        random_int(0, 0xFFFF),
+        random_int(0, 0xFFFF),
+        random_int(0, 0xFFFFFFFFFFFF)
+    );
+}
+
+function bilibiliEnsureBuvidCookie($cookie)
+{
+    $cookie = trim((string)$cookie, " ;\t\n\r");
+    if (preg_match('/(?:^|;)\s*buvid3=/i', $cookie)) {
+        return $cookie;
+    }
+    return ($cookie !== '' ? $cookie . '; ' : '') . 'buvid3=' . bilibiliRandomBuvid3();
+}
+
+function bilibiliIsRiskResponse($body)
+{
+    $payload = json_decode((string)$body, true);
+    return is_array($payload) && in_array((int)($payload['code'] ?? 0), [-352, -412], true);
+}
+
+function bilibiliRealBuvidCookie($user_agent, $baseCookie)
+{
+    $response = bilibiliRequest(
+        'https://api.bilibili.com/x/frontend/finger/spi',
+        ['Accept: application/json,text/plain,*/*', 'Referer: https://www.bilibili.com/'],
+        $user_agent,
+        ''
+    );
+    $payload = json_decode($response['body'], true);
+    $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+    $buvid3 = trim((string)($data['b_3'] ?? ''));
+    $buvid4 = trim((string)($data['b_4'] ?? ''));
+    if ($buvid3 === '') {
+        return '';
+    }
+    $base = preg_replace('/(?:^|;)\s*buvid[34]=[^;]*/i', '', (string)$baseCookie);
+    $base = trim((string)$base, " ;\t\n\r");
+    return ($base !== '' ? $base . '; ' : '') . 'buvid3=' . $buvid3 . '; buvid4=' . $buvid4;
 }
 
 function cleanUrlParameters($url)

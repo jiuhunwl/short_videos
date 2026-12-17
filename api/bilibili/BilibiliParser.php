@@ -148,13 +148,15 @@ class BilibiliParser
         $path = $array['path'] ?? '';
         $bvid = '';
 
-        if ($host == 'b23.tv') {
-            $header = get_headers($url, true);
-            $location = $header['Location'] ?? '';
-            $redirectUrl = is_array($location) ? end($location) : $location;
-            if ($redirectUrl) {
-                $array = parse_url($redirectUrl);
-                $bvid = rtrim($array['path'] ?? '', '/');
+        if (in_array($host, ['b23.tv', 'bili2233.cn', 'bili.im'], true)) {
+            // bili2233.cn 对 HEAD 返回 -404，必须使用 GET 并跟随跳转取最终地址
+            $resolved = $this->resolveShortUrl($url);
+            $redirectUrl = $resolved['url'] !== '' ? $resolved['url'] : $url;
+            $array = parse_url($redirectUrl);
+            $bvid = rtrim($array['path'] ?? '', '/');
+            if (strpos($bvid, '/video/') === false && $resolved['body'] !== ''
+                && preg_match('/BV[0-9A-Za-z]{10}/', $resolved['body'], $bvMatch)) {
+                $bvid = $bvMatch[0];
             }
         } elseif ($host == 'www.bilibili.com' || $host == 'm.bilibili.com') {
             $bvid = $path;
@@ -163,11 +165,8 @@ class BilibiliParser
             return null;
         }
 
-        // Check if it's a video link logic from original
-        if (strpos($bvid, '/video/') === false) {
-            // If the path doesn't contain /video/, maybe it's not a valid video path for this parser
-            // But let's handle the extraction first
-            // Original: if (strpos($bvid, '/video/') === false) exit error
+        if (strpos($bvid, '/video/') === false && !preg_match('/^(?:BV[0-9A-Za-z]+|av\d+)$/i', $bvid)) {
+            // 既不是 /video/ 路径，也不是纯 BV/av 号
             return null;
         }
 
@@ -177,18 +176,109 @@ class BilibiliParser
 
     private function request($url)
     {
+        $cookie = $this->ensureBuvidCookie($this->cookie);
+        $response = $this->httpRequest($url, $cookie);
+        // B站数据中心风控：带随机 buvid3 仍返回 412 或 -352 时，换 finger/spi 的真实 buvid 重试一次
+        if ((int)$response['status'] === 412 || $this->isRiskResponse($response['body'])) {
+            $realCookie = $this->realBuvidCookie($cookie);
+            if ($realCookie !== '') {
+                $response = $this->httpRequest($url, $realCookie);
+            }
+        }
+        return $response['body'];
+    }
+
+    /**
+     * @return array{status:int, body:string, url:string}
+     */
+    private function httpRequest($url, $cookie = '', $accept = 'application/json,text/plain,*/*')
+    {
         $ch = curl_init();
-        $header = ['Content-type: application/json;charset=UTF-8'];
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Accept: ' . $accept,
+            'Referer: https://www.bilibili.com/',
+            'Origin: https://www.bilibili.com',
+        ]);
         curl_setopt($ch, CURLOPT_USERAGENT, $this->userAgent);
-        curl_setopt($ch, CURLOPT_COOKIE, $this->cookie);
-        curl_setopt($ch, CURLOPT_BINARYTRANSFER, true);
+        if ($cookie !== '') {
+            curl_setopt($ch, CURLOPT_COOKIE, $cookie);
+        }
+        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
         $output = curl_exec($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $effective = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+        if (curl_errno($ch)) {
+            $output = '';
+        }
         curl_close($ch);
-        return $output;
+        return [
+            'status' => $status,
+            'body' => is_string($output) ? $output : '',
+            'url' => $effective !== '' ? $effective : $url,
+        ];
+    }
+
+    /**
+     * 短链必须用 GET 跟随跳转；bili2233.cn 对 HEAD 会返回 -404
+     *
+     * @return array{status:int, body:string, url:string}
+     */
+    private function resolveShortUrl($url)
+    {
+        return $this->httpRequest($url, '', 'text/html,application/xhtml+xml,*/*;q=0.8');
+    }
+
+    private function randomBuvid3()
+    {
+        return sprintf(
+            '%08X-%04X-%04X-%04X-%012Xinfoc',
+            random_int(0, 0xFFFFFFFF),
+            random_int(0, 0xFFFF),
+            random_int(0, 0xFFFF),
+            random_int(0, 0xFFFF),
+            random_int(0, 0xFFFFFFFFFFFF)
+        );
+    }
+
+    private function ensureBuvidCookie($cookie)
+    {
+        $cookie = trim((string)$cookie, " ;\t\n\r");
+        if (preg_match('/(?:^|;)\s*buvid3=/i', $cookie)) {
+            return $cookie;
+        }
+        return ($cookie !== '' ? $cookie . '; ' : '') . 'buvid3=' . $this->randomBuvid3();
+    }
+
+    private function isRiskResponse($body)
+    {
+        $payload = json_decode((string)$body, true);
+        return is_array($payload) && in_array((int)($payload['code'] ?? 0), [-352, -412], true);
+    }
+
+    private function realBuvidCookie($baseCookie)
+    {
+        $response = $this->httpRequest(
+            'https://api.bilibili.com/x/frontend/finger/spi',
+            '',
+            'application/json,text/plain,*/*'
+        );
+        $payload = json_decode($response['body'], true);
+        $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+        $buvid3 = trim((string)($data['b_3'] ?? ''));
+        $buvid4 = trim((string)($data['b_4'] ?? ''));
+        if ($buvid3 === '') {
+            return '';
+        }
+        $base = preg_replace('/(?:^|;)\s*buvid[34]=[^;]*/i', '', (string)$baseCookie);
+        $base = trim((string)$base, " ;\t\n\r");
+        return ($base !== '' ? $base . '; ' : '') . 'buvid3=' . $buvid3 . '; buvid4=' . $buvid4;
     }
 }

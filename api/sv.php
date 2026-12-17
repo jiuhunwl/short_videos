@@ -30,7 +30,7 @@ $platforms = [
         'path' => 'xiaohongshu/xhsjx.php',
     ],
     'bilibili' => [
-        'keywords' => ['bilibili', 'b23'],
+        'keywords' => ['bilibili', 'b23', 'bili2233', 'bili.im'],
         'path' => 'bilibili/bilibili.php',
     ],
     'weibo' => [
