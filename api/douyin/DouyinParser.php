@@ -72,9 +72,31 @@ class DouyinParser
             return ['ok' => false, 'reason' => '请输入作品 aweme_id，而不是合集 mix_id', 'detail' => null];
         }
 
+        // 视频优先用精选 aid（可拿到 play_count）；图集/实况必须用 6383
+        $primary = $this->requestDetail($awemeId, '392139');
+        if ($primary['ok']) {
+            $detail = $primary['detail']['aweme_detail'] ?? [];
+            $hasImages = !empty($detail['images']) || !empty($detail['image_list']);
+            if (!$hasImages && $this->hasVideoInfo($detail)) {
+                return $primary;
+            }
+        }
+
+        $fallback = $this->requestDetail($awemeId, '6383');
+        if ($fallback['ok']) {
+            return $fallback;
+        }
+        return $primary['ok'] ? $primary : $fallback;
+    }
+
+    /**
+     * 按指定 aid 请求详情接口
+     */
+    private function requestDetail($awemeId, $aid)
+    {
         $query = http_build_query([
             'aweme_id' => $awemeId,
-            'aid' => '6383',
+            'aid' => $aid,
             'device_platform' => 'web',
             'version_code' => '190500',
             'version_name' => '19.5.0',
@@ -106,6 +128,21 @@ class DouyinParser
 
         // 保留完整上游对象，继续交给媒体选取/格式化流程；此处不裁剪图文和实况
         return ['ok' => true, 'reason' => '', 'detail' => $json];
+    }
+
+    /**
+     * 判断详情是否包含视频播放信息
+     */
+    private function hasVideoInfo($detail)
+    {
+        if (!is_array($detail)) {
+            return false;
+        }
+        $video = $detail['video'] ?? null;
+        if (!is_array($video)) {
+            return false;
+        }
+        return !empty($video['play_addr']) || !empty($video['bit_rate']) || !empty($video['play_addr_h264']);
     }
 
     /**
@@ -229,6 +266,12 @@ class DouyinParser
 
         $createTime = $this->normalizeCreateTime($detail['create_time'] ?? ($detail['createTime'] ?? 0));
 
+        $extra = [];
+        $statistics = $this->extractStatistics($detail['statistics'] ?? null);
+        if ($statistics !== []) {
+            $extra['statistics'] = $statistics;
+        }
+
         $result = [
             'type' => 'unknown',
             'title' => $title,
@@ -255,7 +298,7 @@ class DouyinParser
                 'url' => $this->toHttps($this->strv($musicPlayUrl)) ?: '',
                 'cover' => $this->toHttps($this->strv($musicCoverUrl)) ?: '',
             ],
-            'extra' => (object)[],
+            'extra' => $extra ?: (object)[],
         ];
 
         $images = is_array($detail['images'] ?? null) ? $detail['images'] : [];
@@ -351,6 +394,23 @@ class DouyinParser
         $result['cover'] = $cover ? ($this->toHttps($cover) ?: '') : '';
 
         return $this->output(200, '解析成功', $result);
+    }
+
+    /**
+     * 提取作品统计（按可用性返回，缺失不补 0）
+     */
+    private function extractStatistics($stats)
+    {
+        if (!is_array($stats)) {
+            return [];
+        }
+        $out = [];
+        foreach (['play_count', 'digg_count', 'comment_count', 'share_count', 'collect_count'] as $key) {
+            if (isset($stats[$key]) && is_numeric($stats[$key])) {
+                $out[$key] = (int)$stats[$key];
+            }
+        }
+        return $out;
     }
 
     /**

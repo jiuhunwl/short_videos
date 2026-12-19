@@ -16,6 +16,7 @@
   <br/>
   <p>
     <a href="#-about">About</a> •
+    <a href="#-recent-updates">Recent Updates</a> •
     <a href="#-important-notice">Important Notice</a> •
     <a href="#-features">Features</a> •
     <a href="#-supported-platforms">Platforms</a> •
@@ -46,9 +47,29 @@ This tool parses share links from major short video platforms and returns waterm
 - **Watermark-free video / image-gallery / live-photo direct links** (Douyin supports original-quality `original` parsing)
 - **Original images** from galleries and image+video pairs for Live Photos
 - Cover images, author info, background music, duration, publish time and more
+- Douyin work statistics: play count, likes, comments, shares, collects (`extra.statistics`)
+- Doubao AI: chat original images, chat-generated videos and video share links in watermark-free original quality (`quality=original`)
 - All responses are returned in structured JSON format for easy integration
 
 > Douyin parsing uses a **cookie-free detail API** — no login, no cookie extraction required. Videos, galleries and live photos are all supported.
+
+---
+
+## 🆕 Recent Updates
+
+### Douyin Play Count Statistics
+
+- The detail API now picks `aid` by content type: videos prefer `aid=392139` (returns the real `play_count`), while galleries/live photos fall back to `aid=6383` (keeps gallery originals and live-photo data complete).
+- Parsing results now include `data.extra.statistics` with `play_count`, `digg_count`, `comment_count`, `share_count`, `collect_count`, returned when available upstream.
+- Both the PHP edition and the Cloudflare Workers edition are updated.
+
+### Doubao Original-Quality Integration
+
+- The Doubao directory is consolidated into one entry + one implementation: `api/doubao/api.php` + `api/doubao/DoubaoParser.php`; see [api/doubao/README.md](api/doubao/README.md) for the flow diagram.
+- Supports conversation share links / `share_id` / direct video share links, automatically routing to the `alice`, `snapshot` and `im` share APIs.
+- Chat original images: extracts watermark-free originals such as `image_ori_raw`, deduplicated and ranked by template score.
+- Original video: only uses the `fplay + parameter rewrite (force_fids=original) + qAAB decryption` path, accepts only `quality=original`, and re-checks watermark markers after decryption — watermarked URLs are never returned.
+- Uses `fallback_api` directly when present in share data; direct video share links require either Cookie or `x-tt-token-supplement` in `api.php`.
 
 ---
 
@@ -76,6 +97,8 @@ If any rights holder believes there is infringement or improper use, please cont
 - **Multi-Platform Support**: Douyin / Kuaishou / Xiaohongshu / Bilibili / Weibo / Toutiao and more
 - **Cookie-Free Parsing**: Douyin videos, galleries and live photos require no login or cookies
 - **Original Quality**: Douyin resolves original quality via vid 302 redirect (`quality=original`) with automatic bitrate fallback
+- **Work Statistics**: Douyin videos output `extra.statistics` (play count / likes / comments / shares / collects); videos use `aid=392139`, galleries/live photos use `aid=6383`
+- **Doubao Original Quality**: chat original images + watermark-free original videos (`quality=original`) via fplay parameter rewrite + qAAB decryption; watermarked URLs are never returned
 - **Normalized Direct URLs**: Douyin video URLs are automatically given `mime_type=video_mp4` (never duplicated) so players and downloaders recognize the payload as MP4
 - **All Content Types**: Videos, image galleries and live photos share one unified response contract
 - **Dual Runtime**: PHP API + Cloudflare Workers edition (Douyin) — pick whichever fits your deployment
@@ -90,8 +113,8 @@ If any rights holder believes there is infringement or improper use, please cont
 
 | Platform | API File | Features | Login | Status |
 |----------|----------|----------|:---:|:---:|
-| **Douyin** Video/Gallery/Live Photo | `api/douyin/douyin.php` | Original-quality direct link, gallery original images, Live Photo, BGM, multi-gear backup links | Cookie-free | ✅ Active |
-| **Douyin** Cloudflare Workers Edition | `api/douyin-cloudflare workers/workers.js` | Original-quality direct link, gallery original images, Live Photo, BGM, multi-gear backup links | Cookie-free | ✅ Active |
+| **Douyin** Video/Gallery/Live Photo | `api/douyin/douyin.php` | Original-quality direct link, gallery original images, Live Photo, BGM, multi-gear backup links, work statistics (play count etc.) | Cookie-free | ✅ Active |
+| **Douyin** Cloudflare Workers Edition | `api/douyin-cloudflare workers/workers.js` | Original-quality direct link, gallery original images, Live Photo, BGM, multi-gear backup links, work statistics (play count etc.) | Cookie-free | ✅ Active |
 | **Douyin Home Feed** Batch Parsing | `api/douyin-home/home.php` | Batch home-feed list (feed API) | Login cookie required | ✅ Active |
 | **Kuaishou** | `api/kuaishou/ksjx.php` | Video/image direct links, cover, author info | Cookie-free | ✅ Active |
 | **Xiaohongshu** (Little Red Book) | `api/xiaohongshu/xhsjx.php` | Watermark-free video, gallery original images, Live Photo | Cookie-free | ✅ Active |
@@ -103,7 +126,7 @@ If any rights holder believes there is infringement or improper use, please cont
 | **Pipixia** (Pipi Shrimp) | `api/ppxia.php` | Watermark-free video, gallery images, cover, author info | Cookie-free | ✅ Active |
 | **Zuiyou** | `api/zuiyou.php` | Watermark-free video, cover, author info | Cookie-free | ✅ Active |
 | **NetEase Cloud Music** | `api/wyy.py` (Python/Flask) | Song direct-link parsing | Cookie-free | ✅ Active |
-| **Doubao AI** Video/Chat Images | `api/doubao/video/api.php` | Watermark-free AI-generated video links | Cookie-free | ✅ Active |
+| **Doubao AI** Video/Chat Images | `api/doubao/api.php` | Chat original images, watermark-free original videos (`quality=original`); direct video shares need Cookie or `x-tt-token-supplement` | Optional credential | ✅ Active |
 | **Jimeng AI** Video | `api/jimengai/index.php` | Watermark-free AI-generated video links | Cookie-free | ✅ Active |
 
 > If a direct video link returns **HTTP 403** (hotlink protection), proxy it through `api/svproxyurl.php` (PHP) or `cf_sv_proxy/worker.js` (Cloudflare Workers) — for the latter, see [cf_sv_proxy/README.md](cf_sv_proxy/README.md) for deployment and API docs.
@@ -127,7 +150,10 @@ short_videos/
 │   ├── kuaishou/                   # Kuaishou
 │   ├── xiaohongshu/                # Xiaohongshu
 │   ├── bilibili/                   # Bilibili
-│   ├── doubao/                     # Doubao AI (video / chat image extraction)
+│   ├── doubao/                     # Doubao AI (unified: chat images / original video)
+│   │   ├── api.php                 #   Single entry (credential config)
+│   │   ├── DoubaoParser.php        #   Core parser (share data / fplay / qAAB decrypt)
+│   │   └── README.md               #   Flow diagram and docs
 │   ├── jimengai/                   # Jimeng AI video
 │   ├── weibo.php / weibo_v.php     # Weibo (interface / spider)
 │   ├── toutiao.php                 # Toutiao
@@ -238,6 +264,15 @@ curl "https://your-server-domain/api/sv.php?url=https://v.douyin.com/xxxx/"
       "url": "https://example.com/music.mp3",
       "cover": "https://example.com/music_cover.jpg"
     },
+    "extra": {
+      "statistics": {
+        "play_count": 3929887,
+        "digg_count": 312382,
+        "comment_count": 4070,
+        "share_count": 79996,
+        "collect_count": 19804
+      }
+    },
     "video_id": "v0200fg10000xxxx"
   }
 }
@@ -279,6 +314,8 @@ curl "https://your-server-domain/api/sv.php?url=https://v.douyin.com/xxxx/"
 | `data.images`        | Array        | Original image URL list (`type=image/live`)                        |
 | `data.live_photo`    | Array        | Live-photo list (`type=live`, each item has `image` and `video`)   |
 | `data.music`         | Object       | Background music (`title` / `author` / `url` / `cover`)            |
+| `data.extra`         | Object       | Extra info; Douyin videos include `statistics`                     |
+| `data.extra.statistics` | Object    | Douyin work statistics: `play_count`, `digg_count`, `comment_count`, `share_count`, `collect_count`, returned when available |
 
 ### Status Codes
 

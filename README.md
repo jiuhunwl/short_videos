@@ -16,6 +16,7 @@
   <br/>
   <p>
     <a href="#-项目简介">项目简介</a> •
+    <a href="#-更新说明">更新说明</a> •
     <a href="#-重要声明">重要声明</a> •
     <a href="#-功能特点">功能特点</a> •
     <a href="#-支持平台">支持平台</a> •
@@ -46,9 +47,29 @@
 - **无水印视频/图集/实况直链**（抖音支持原画 `original` 画质解析）
 - 图集**原图**与实况（Live Photo）的图片+视频对
 - 视频封面、作者信息、背景音乐、时长、发布时间等元数据
+- 抖音作品统计：播放量、点赞、评论、分享、收藏（`extra.statistics`）
+- 豆包 AI：对话原图、对话生成视频与视频分享链接的无水印原画（`quality=original`）
 - 全部接口返回结构化 JSON，便于快速集成
 
 > 抖音解析采用**免 Cookie 详情接口**，无需登录、无需抓包提取 Cookie，视频 / 图集 / 实况三类内容通吃。
+
+---
+
+## 🆕 更新说明
+
+### 抖音播放量统计
+
+- 详情接口按作品类型自动选择 `aid`：视频优先 `aid=392139`（可拿到真实 `play_count`），图集/实况回退 `aid=6383`（保证图集原图与实况数据完整）。
+- 解析结果新增 `data.extra.statistics`，包含 `play_count`、`digg_count`、`comment_count`、`share_count`、`collect_count`，按上游可用性返回。
+- PHP 版与 Cloudflare Workers 版已同步。
+
+### 豆包原画解析整合
+
+- 豆包目录整合为单入口 + 单实现：`api/doubao/api.php` + `api/doubao/DoubaoParser.php`，链路说明见 [api/doubao/README.md](api/doubao/README.md)。
+- 支持对话分享链接 / `share_id` / 直接视频分享链接，自动路由 `alice`、`snapshot`、`im` 三个分享接口。
+- 对话原图：提取 `image_ori_raw` 等无水印原图，按模板评分择优去重。
+- 视频原画：只走 `fplay + 参数改写（force_fids=original）+ qAAB 解密` 链路，只接受 `quality=original`，解密后再校验水印标记，带水印地址绝不下发。
+- 对话分享数据自带 `fallback_api` 时直接使用；直接视频分享链接需在 `api.php` 中二选一填写 Cookie 或 `x-tt-token-supplement`。
 
 ---
 
@@ -71,6 +92,8 @@
 - **多平台支持**：抖音 / 快手 / 小红书 / 哔哩哔哩 / 微博 / 今日头条等主流平台
 - **免 Cookie 解析**：抖音视频、图集、实况均无需登录与 Cookie 配置
 - **原画直链**：抖音自动通过 vid 302 解析原画（`quality=original`），多档码率自动降级
+- **作品统计**：抖音视频输出 `extra.statistics`（播放量 / 点赞 / 评论 / 分享 / 收藏），视频用精选 `aid=392139`，图集/实况用 `aid=6383`
+- **豆包原画**：对话原图 + 对话/分享视频无水印原画（`quality=original`），fplay 参数改写 + qAAB 解密，带水印地址不下发
 - **直链规范**：抖音视频直链自动补齐 `mime_type=video_mp4`（已存在则不重复追加），便于播放器与下载器直接识别为 MP4
 - **类型全覆盖**：短视频、图文图集、实况（Live Photo）统一契约输出
 - **双运行时**：PHP 接口 + Cloudflare Workers 版（抖音），按部署环境任选
@@ -85,8 +108,8 @@
 
 | 平台 | 接口文件 | 功能 | 登录要求 | 状态 |
 |------|----------|------|:---:|:---:|
-| **抖音** 视频/图集/实况 | `api/douyin/douyin.php` | 原画直链、图集原图、实况 Live Photo、背景音乐、多档备选直链 | 免登录 | ✅ 可用 |
-| **抖音** Cloudflare Workers 版 | `api/douyin-cloudflare workers/workers.js` | 原画直链、图集原图、实况 Live Photo、背景音乐、多档备选直链 | 免登录 | ✅ 可用 |
+| **抖音** 视频/图集/实况 | `api/douyin/douyin.php` | 原画直链、图集原图、实况 Live Photo、背景音乐、多档备选直链、作品统计（播放量等） | 免登录 | ✅ 可用 |
+| **抖音** Cloudflare Workers 版 | `api/douyin-cloudflare workers/workers.js` | 原画直链、图集原图、实况 Live Photo、背景音乐、多档备选直链、作品统计（播放量等） | 免登录 | ✅ 可用 |
 | **抖音主页** 批量解析 | `api/douyin-home/home.php` | 主页作品批量列表（feed 接口） | 需登录 Cookie | ✅ 可用 |
 | **快手** | `api/kuaishou/ksjx.php` | 视频直链、图片直链、封面、作者信息 | 免登录 | ✅ 可用 |
 | **小红书** | `api/xiaohongshu/xhsjx.php` | 视频去水印、图集原图、实况 Live Photo | 免登录 | ✅ 可用 |
@@ -98,7 +121,7 @@
 | **皮皮虾** | `api/ppxia.php` | 视频去水印、图集图片、封面、作者信息 | 免登录 | ✅ 可用 |
 | **最右** | `api/zuiyou.php` | 视频去水印、封面、作者信息 | 免登录 | ✅ 可用 |
 | **网易云音乐** | `api/wyy.py`（Python/Flask） | 歌曲直链解析 | 免登录 | ✅ 可用 |
-| **豆包 AI** 视频/对话图片 | `api/doubao/video/api.php` | AI 生成视频无水印直链 | 免登录 | ✅ 可用 |
+| **豆包 AI** 视频/对话图片 | `api/doubao/api.php` | 对话原图、对话/分享视频无水印原画（`quality=original`）；直接视频分享需二选一填 Cookie 或 `x-tt-token-supplement` | 可选凭证 | ✅ 可用 |
 | **即梦 AI** 视频 | `api/jimengai/index.php` | AI 生成视频无水印直链 | 免登录 | ✅ 可用 |
 
 > 视频直链出现 **403 防盗链**时，可用 `api/svproxyurl.php`（PHP）或 `cf_sv_proxy/worker.js`（Cloudflare Workers）代理转发，后者部署与接口详见 [cf_sv_proxy/README.md](cf_sv_proxy/README.md)。
@@ -122,7 +145,10 @@ short_videos/
 │   ├── kuaishou/                   # 快手解析
 │   ├── xiaohongshu/                # 小红书解析
 │   ├── bilibili/                   # 哔哩哔哩解析
-│   ├── doubao/                     # 豆包 AI（视频解析 / 对话图片提取）
+│   ├── doubao/                     # 豆包 AI（统一入口：对话图片 / 视频原画）
+│   │   ├── api.php                 #   唯一入口（凭证配置）
+│   │   ├── DoubaoParser.php        #   解析核心（分享数据 / fplay / qAAB 解密）
+│   │   └── README.md               #   链路图与说明
 │   ├── jimengai/                   # 即梦 AI 视频解析
 │   ├── weibo.php / weibo_v.php     # 微博解析（接口版 / 爬虫版）
 │   ├── toutiao.php                 # 今日头条解析
@@ -233,6 +259,15 @@ curl "https://你的服务器地址/api/sv.php?url=https://v.douyin.com/xxxx/"
       "url": "https://example.com/music.mp3",
       "cover": "https://example.com/music_cover.jpg"
     },
+    "extra": {
+      "statistics": {
+        "play_count": 3929887,
+        "digg_count": 312382,
+        "comment_count": 4070,
+        "share_count": 79996,
+        "collect_count": 19804
+      }
+    },
     "video_id": "v0200fg10000xxxx"
   }
 }
@@ -274,6 +309,8 @@ curl "https://你的服务器地址/api/sv.php?url=https://v.douyin.com/xxxx/"
 | `data.images` | 数组 | 图集原图 URL 数组（`type=image/live`） |
 | `data.live_photo` | 数组 | 实况图数组（`type=live`，每项含 `image` 和 `video`） |
 | `data.music` | 对象 | 背景音乐（`title` / `author` / `url` / `cover`） |
+| `data.extra` | 对象 | 附加信息；抖音视频含 `statistics` 作品统计 |
+| `data.extra.statistics` | 对象 | 抖音作品统计：`play_count`（播放量）、`digg_count`、`comment_count`、`share_count`、`collect_count`，按上游可用性返回 |
 
 ### 状态码说明
 

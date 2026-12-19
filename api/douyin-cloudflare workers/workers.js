@@ -345,12 +345,33 @@ async function fetchAwemeDetail(awemeId) {
     if (typeof awemeId !== "string" || !/^[1-9][0-9]{15,19}$/.test(awemeId)) {
         return {ok: false, reason: "请输入作品 aweme_id，而不是合集 mix_id"};
     }
+
+    // 视频优先用精选 aid（可拿到 play_count）；图集/实况必须用 6383
+    const primary = await requestAwemeDetail(awemeId, "392139");
+    if (primary.ok) {
+        const detail = primary.detail?.aweme_detail || {};
+        const hasImages =
+            (Array.isArray(detail.images) && detail.images.length > 0) ||
+            (Array.isArray(detail.image_list) && detail.image_list.length > 0);
+        if (!hasImages && hasVideoInfo(detail)) {
+            return primary;
+        }
+    }
+
+    const fallback = await requestAwemeDetail(awemeId, "6383");
+    if (fallback.ok) {
+        return fallback;
+    }
+    return primary.ok ? primary : fallback;
+}
+
+async function requestAwemeDetail(awemeId, aid) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
         const params = new URLSearchParams({
             aweme_id: awemeId,
-            aid: "6383",
+            aid,
             device_platform: "web",
             version_code: "190500",
             version_name: "19.5.0",
@@ -397,6 +418,34 @@ async function fetchAwemeDetail(awemeId) {
     }
 }
 
+function hasVideoInfo(detail) {
+    if (!isObject(detail)) {
+        return false;
+    }
+    const video = detail.video;
+    if (!isObject(video)) {
+        return false;
+    }
+    return Boolean(
+        (video.play_addr && Object.keys(video.play_addr).length) ||
+        (Array.isArray(video.bit_rate) && video.bit_rate.length) ||
+        (video.play_addr_h264 && Object.keys(video.play_addr_h264).length)
+    );
+}
+
+function extractStatistics(stats) {
+    if (!isObject(stats)) {
+        return null;
+    }
+    const out = {};
+    for (const key of ["play_count", "digg_count", "comment_count", "share_count", "collect_count"]) {
+        if (stats[key] !== undefined && stats[key] !== null && Number.isFinite(Number(stats[key]))) {
+            out[key] = Number(stats[key]);
+        }
+    }
+    return Object.keys(out).length ? out : null;
+}
+
 async function buildLegacyFormatData(detail, fallbackVideoId) {
     const title = stringValue(detail?.desc);
 
@@ -439,6 +488,8 @@ async function buildLegacyFormatData(detail, fallbackVideoId) {
 
     const createTime = normalizeCreateTime(detail?.create_time ?? detail?.createTime);
 
+    const statistics = extractStatistics(detail?.statistics);
+
     const result = {
         type: "unknown",
         title,
@@ -456,7 +507,7 @@ async function buildLegacyFormatData(detail, fallbackVideoId) {
         images: [],
         live_photo: [],
         music: musicOut,
-        extra: {},
+        extra: statistics ? {statistics} : {},
     };
 
     let images = Array.isArray(detail?.images) ? detail.images : [];
