@@ -16,7 +16,6 @@
   <br/>
   <p>
     <a href="#-about">About</a> •
-    <a href="#-important-notice">Important Notice</a> •
     <a href="#-features">Features</a> •
     <a href="#-supported-platforms">Platforms</a> •
     <a href="#-project-structure">Structure</a> •
@@ -53,52 +52,11 @@ This tool parses share links from major short video platforms and returns waterm
 
 > Douyin parsing uses a **cookie-free detail API** — no login, no cookie extraction required. Videos, galleries and live photos are all supported.
 
----
-
-## 📢 Important Notice
-
-**This is a source-visible project, NOT open source.** It is licensed under the
-**NonCommercial & No-Transaction License v2.0**: **all commercial use is strictly prohibited, all transactions of any
-kind (including disguised ones) are strictly prohibited, and use is limited to free personal learning and exchange.**
-
-- **Permitted (exhaustive list)**: reading and studying the source; modifying it for personal study; running and
-  debugging it locally; sharing the source free of charge with classmates/friends (must pass on the full licence, keep
-  the copyright notice and attribution, state modifications, and attach no conditions of any kind); brief quotation in
-  papers or teaching with attribution.
-- **Prohibited (commercial use)**: selling, reselling, renting, licensing, transferring; bundling into paid software,
-  services, courses, communities or plugins; deploying as a paid API / SaaS / mini program / website / app; monetising
-  via memberships, subscriptions, per-call billing, ads, traffic revenue, commissions or tips; connecting to billing
-  systems for business; internal business operations, project delivery, outsourcing, competing products; paid
-  deployment or support; commercial scraping; for-profit contests, bidding, fundraising or roadshows.
-- **Prohibited (any transaction, including disguised)**: sale, auction, lease, pledge, capital contribution, equity,
-  valuation; any paid contract; offering on e-commerce/second-hand/source-code sites or paid communities; exchanging
-  for money, goods, services, traffic, data, points, compute, memberships, equity, referrals, promotion resources or
-  sponsorship; use as a giveaway, bundle, traffic-bait or lottery prize; offering it "free" while requiring follows,
-  group joins, reposts, referrals, paid group entry or tips; tolerating others doing any of the above on your platform
-  for any benefit; circumventing via third parties, affiliates, sock-puppet accounts or repackaging.
-- **No commercial licensing channel**: this licence grants no commercial rights and offers no purchasable licence or
-  transaction channel; any transaction is void and grants no authorisation. All rights not expressly granted are
-  reserved. Anyone claiming to sell, broker or transfer licences on the author's behalf acts without authority.
-- **Carve-out (author's revenue, Clause 6)**: (1) anyone may make a voluntary **gratuitous donation or tip** to the
-  author — purely as a token of support, acquiring no licence, source delivery, deployment or return, and not a
-  transaction; (2) the author may run **advertising and sponsorship placements** in this repository's documentation,
-  README, project homepage and display areas and keep all revenue. Ads and sponsorships buy display exposure only
-  and grant the advertiser/sponsor no right to use or commercially exploit the software, nor do they waive the
-  no-commercial-use or no-transaction clauses; anything demanded under the name of "donation/sponsorship" in exchange
-  for a licence, deployment or return is still treated as a transaction.
-
-This project is provided for technical research and API demonstration purposes only. **The code is for learning,
-communication, and technical testing only, and must not be used for any illegal activities.**
-
-All rights and interests related to parsed content (including but not limited to videos, image collections, music,
-and other media assets) belong to the original platforms and rightful owners/authors. This project does not store or
-distribute any platform content.
-
-Users are solely responsible for obtaining necessary permissions and ensuring lawful, compliant, and reasonable use
-of any parsed content. Any direct or indirect consequences arising from the use of this project shall be borne by the
-user. The binding terms are in [LICENSE](LICENSE) (Chinese text prevails; English translation for reference).
-
-If any rights holder believes there is infringement or improper use, please contact us and we will cooperate promptly.
+> ⚖️ **License**: this project is licensed under the **NonCommercial & No-Transaction License v2.0** — **free personal
+> learning and exchange only; all commercial use and all transactions of any kind are strictly prohibited**. Read
+> [LICENSE](LICENSE) before use; clause-by-clause overview in [License](#-license).
+> Rights in parsed content belong to the original platforms and rights holders; this project does not store or
+> distribute any platform content. For infringement reports contact [admin@bugpk.com](mailto:admin@bugpk.com).
 
 ---
 
@@ -391,7 +349,7 @@ transactions of any kind are prohibited; free personal learning and exchange onl
 | Any transaction (sale, auction, lease, pledge, capital contribution, barter, exchange for points/memberships/traffic etc.) | ❌ | 4 |
 | Disguised transactions ("free" but requiring follows, group joins, reposts, referrals, paid entry, tips) | ❌ | 4.6 / 4.8 |
 | Removing attribution, impersonating the author, selling or brokering licences in the author's name | ❌ | 2.4 / 5.4 |
-| Illegal use (infringement, illicit scraping, system disruption, etc.) | ❌ | 6 |
+| Illegal use (infringement, illicit scraping, system disruption, etc.) | ❌ | 7 |
 
 > "Anything not expressly granted is prohibited." There is no commercial licensing or paid-permission channel; any
 > transaction is void. The author reserves all rights not expressly granted and all remedies for breach or infringement.
