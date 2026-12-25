@@ -1,21 +1,290 @@
-MIT License
+非商业禁止交易许可协议 v2.0
+NonCommercial & No-Transaction License v2.0
 
-Copyright <2025> <jiuhunwl>
+Copyright (c) 2025 jiuhunwl (JH-Ahua). All Rights Reserved.
+Project: https://github.com/jiuhunwl/short_videos
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本协议适用于本仓库（short_videos）的全部源代码、文档、示例、图片及其他随附
+文件（下称“本软件”）。本软件为“源码可见”项目，不是 OSI 认可的开源软件。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+任何个人或组织一旦下载、复制、运行、修改、使用或以其他任何方式接触本软件，
+即视为已完整阅读并同意受本协议全部条款约束。如不同意，请立即停止使用并删除全部副本。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+════════════════════════════════════════
+第一条 定义
+════════════════════════════════════════
+
+1.1 “作者”指本项目著作权人 jiuhunwl（JH-Ahua）。
+1.2 “本软件”指本仓库中的全部内容，包括源代码、文档、示例、图片、配置文件及其
+    任何修改版本、衍生作品。
+1.3 “学习交流目的”指仅为个人无偿的学习、研究、教学、技术探讨之目的，且不含有
+    任何直接或间接的经济利益、经营目的或商业预期。
+1.4 “商业使用”指一切直接或间接获取经济利益、商业优势或服务于经营活动的使用
+    行为，包括但不限于第三条列举的情形。
+1.5 “交易”指以本软件（含其源代码、文档、修改版本、衍生作品、部署实例、访问
+    权限、使用许可、技术支持或相关服务）为标的或条件，直接或间接换取任何形式
+    对价的行为，包括但不限于第四条列举的情形。
+1.6 “对价”包括金钱、财物、服务、流量、数据、积分、算力、会员资格、优惠券、
+    股权、债权、合作机会、推广资源、打赏及其他任何具有经济价值或可交换的利益。
+1.7 “衍生作品”指基于本软件全部或部分内容修改、改编、翻译、合并、封装、重新
+    打包而形成的作品。
+1.8 “作者收益”指作者自行在本仓库文档、README、项目主页、公告、展示页等位置
+    接受的无偿赞赏、捐赠，以及投放广告、接受赞助所取得的收入。
+
+════════════════════════════════════════
+第二条 授予的有限许可
+════════════════════════════════════════
+
+在完整遵守本协议全部条款的前提下，作者授予你一项免费的、非独占的、不可转让的、
+不可再许可的、可撤销的有限许可，**仅限于学习交流目的**，允许你实施以下行为：
+
+2.1 下载、克隆、阅读、研究本软件源代码及其实现原理；
+2.2 为个人学习、研究目的修改本软件；
+2.3 在个人设备上本地运行、调试本软件，供本人学习使用；同一学习小组内的非公开
+    教学演示须事先取得作者同意，且不得面向不特定公众；
+2.4 将本软件源码无偿提供给同学、朋友等特定个人用于学习交流，但必须：
+    (1) 随附本协议全文，不得删除、篡改或替换；
+    (2) 完整保留版权声明及作者署名（jiuhunwl / JH-Ahua，原仓库地址
+        https://github.com/jiuhunwl/short_videos）；
+    (3) 注明是否经过修改及修改内容概要；
+    (4) 不得以任何形式索取对价，不得附带关注、加群、转发、拉新、打赏、购买
+        资料等任何条件或引流要求；
+    (5) 不得以任何方式暗示作者为你的修改版本或衍生作品背书。
+2.5 在论文、作业、教学中少量引用本软件代码片段并注明作者与仓库来源。
+2.6 在遵守第六条的前提下，为表达对项目的支持而自愿向作者作出无偿赞赏或捐赠。
+
+2.7 本协议采用“未明确授予即禁止”原则。除本条明确允许的行为外，一切使用行为均
+    未获得授权。
+
+════════════════════════════════════════
+第三条 绝对禁止的商业使用
+════════════════════════════════════════
+
+本软件**完全禁止任何商业使用**。未经作者事先书面同意，任何个人或组织（含企业、
+个体工商户、社会团体、机关事业单位、其他组织及其关联方）不得：
+
+3.1 出售、转售、出租、出借、许可、分许可、转让、赠与（附带任何利益条件的）本
+    软件或其修改版本、衍生作品；
+3.2 将本软件或其衍生代码打包进任何收费软件、付费服务、付费课程、付费社群、
+    付费插件、付费资料中；
+3.3 将本软件部署为对外提供服务的接口、API、SaaS、小程序、网站、App、机器人
+    等，并收取费用，或通过会员、订阅、按次计费、广告、流量主、流量分成、返佣、
+    推广佣金、打赏等方式直接或间接获利；
+3.4 将本软件或基于本软件提供的解析能力接入任何计费系统、API 网关、聚合平台、
+    发卡平台、代理面板，用于对外经营或变相经营；
+3.5 将本软件用于企业内部生产经营、商业项目交付、外包开发、商业竞品研发，或
+    作为商业产品、商业服务、商业演示的技术组成部分；
+3.6 基于本软件提供有偿的技术支持、代部署、代搭建、代运维、定制开发、培训、
+    咨询、账号共享等服务；
+3.7 利用本软件或其衍生能力进行规模化、商业化的数据采集、内容抓取、搬运、
+    批量下载、二次分发、内容农场运营或流量变现；
+3.8 将本软件用于任何以营利为目的的竞赛、投标、招商、融资、路演或商业宣传。
+
+════════════════════════════════════════
+第四条 绝对禁止任何交易（含变相交易）
+════════════════════════════════════════
+
+本软件**不允许任何形式的交易**。无论对价由谁支付、支付给谁、以何种名义支付，
+以下行为一律禁止：
+
+4.1 出售、拍卖、竞价、租赁、租借、抵押、质押、出资、入股、作价评估本软件及其
+    任何副本或衍生作品；
+4.2 以本软件或其衍生版本为标的签订任何有偿合同、合作协议、委托开发合同、
+    技术转让合同、许可合同；
+4.3 在电商平台、二手交易平台、源码交易站、素材站、付费社群、付费星球、知识
+    付费平台、代下载/代部署服务中提供本软件或其衍生版本；
+4.4 以本软件换取金钱、财物、服务、流量、数据、积分、算力、会员、优惠券、股权、
+    债权、内推机会、推广资源、赞助或其他任何具有经济价值的利益；
+4.5 以本软件为赠品、搭售品、引流品、试用权益、会员权益、积分兑换品、抽奖奖品，
+    或将其作为任何促销、返利、分销活动的载体；
+4.6 以“免费”名义提供本软件，但附加关注、加群、转发、点赞、拉新、邀请注册、
+    付费入群、购买资料、打赏、赞助等任何条件或间接获利要求；
+4.7 允许或放任他人在你的服务器、账号、店铺、平台、社群中实施上述行为，并从中
+    直接或间接获得任何利益（含流量、曝光、排名、人气、好评、提成）；
+4.8 通过第三方、代理人、关联方、壳主体、马甲账号、拆分服务、改名换皮等方式
+    规避本条限制；此类规避行为与直接交易同等禁止；
+4.9 其他任何以本软件换取对价或变相换取对价的行为。
+
+4.10 本条不适用于下列情形，下列情形不构成交易，不受本条限制：
+     (1) 任何人为表达对项目的支持，向作者作出的**无偿**赞赏、捐赠、打赏，且
+         不要求任何回报、不换取任何许可或权利（具体见第六条）；
+     (2) 作者依第六条开展的文档广告投放、赞助合作与赞助名单展示。
+
+除 4.10 所列情形外，任何交易均不产生效力，不构成作者的任何授权或许可；因交易
+产生的纠纷与责任由交易双方自行承担，与作者无关。
+
+════════════════════════════════════════
+第五条 权利保留与无商业授权渠道
+════════════════════════════════════════
+
+5.1 本协议不授予任何商业权利，也不设置任何可购买的商业授权、付费许可、交易
+    通道或授权价目。
+5.2 本协议未明确授予你的一切权利，均由作者保留。
+5.3 作者作为著作权人，不受本协议对其自身的限制；但除作者另行以书面形式明确
+    同意外，任何第三方在任何情况下均不取得商业使用权或交易权；作者没有作出
+    此类同意的义务。
+5.4 任何声称代表作者出售授权、代理授权、转让授权的行为均属无权处分，作者
+    不予认可并保留追究责任的权利。
+
+════════════════════════════════════════
+第六条 作者收益：无偿赞赏与文档广告合作
+════════════════════════════════════════
+
+6.1 作者有权自行决定在本仓库文档、README、项目主页、公告、展示页等位置接受
+    无偿赞赏与捐赠，或开展广告投放、赞助合作，并取得全部收益（下称“作者
+    收益”）。该等行为由作者作为著作权人自行实施，不受本协议第二条至第四条
+    限制，亦无需经任何人同意。
+
+6.2 **赞赏、捐赠属于无偿赠与**：任何人自愿向作者支付赞赏或捐赠，仅表示对项目
+    的支持与感谢，**不换取本软件的任何使用权、许可、源码交付、部署服务、技术
+    支持或商业权利**，不构成第四条所称交易，也不使赠与人取得本协议未授予的
+    任何权利。若以“赞赏/捐赠/打赏”为名义或条件，要求作者交付源码授权、提供
+    部署或技术支持、给予任何回报或利益的，不属于本款规定的无偿赠与，一律按
+    第四条处理。
+
+6.3 **文档广告与赞助合作仅针对展示位置**：作者在本仓库文档、README、项目主页
+    等位置发布的广告、赞助商展示、赞助名单，属于对作者自有文档与项目名称的
+    正当使用，仅购买或换取相应展示位置的曝光；**不构成向广告主、赞助商或任何
+    第三方授予本软件源代码的使用、复制、修改、部署、分发或商业许可**，也不
+    构成对本协议第三条、第四条的豁免。
+
+6.4 成为赞助商、广告主或赞赏人，不取得本软件的任何许可、优先权、排他权或对
+    项目的控制权，不得据此要求作者授予软件商业许可或作出任何承诺；赞助名单、
+    广告展示、赞赏记录仅用于致谢与公示。
+
+6.5 除作者本人外，任何个人或组织不得以本项目名义接受赞赏、捐赠、赞助或开展
+    广告招商、募资；未经作者书面授权的此类行为均属无权处分，作者保留追究
+    责任的权利。
+
+6.6 本条不改变第二条至第五条对第三人的效力。任何以“赞赏、捐赠、广告、赞助”
+    之名，行商业使用或交易之实的行为（含 6.2 后段所述情形），仍按第三条、
+    第四条处理。
+
+════════════════════════════════════════
+第七条 第三方内容与合法使用
+════════════════════════════════════════
+
+7.1 本软件仅提供技术实现与接口示例，不提供、不存储、不分发任何第三方平台的
+    视频、图片、音乐等内容；通过本软件解析所得内容，其著作权、邻接权及其他
+    合法权益均归原平台及相应权利人所有。
+7.2 使用者应自行确保对解析、获取、使用相关内容已取得合法授权，并自行遵守
+    目标平台服务条款、robots 协议及所在地法律法规。
+7.3 严禁将本软件用于任何违法违规用途，包括但不限于侵犯知识产权、隐私权、
+    个人信息权益，绕过平台技术保护措施实施非法访问，破坏计算机信息系统，
+    传播违法有害信息等。
+7.4 使用者的使用行为及其后果与法律责任，均由使用者自行承担。
+
+════════════════════════════════════════
+第八条 免责声明
+════════════════════════════════════════
+
+8.1 本软件按“现状”（AS IS）提供，不附带任何明示或默示的担保，包括但不限于对
+    适销性、特定用途适用性、准确性、稳定性、不侵权的担保。
+8.2 本软件可能因目标平台接口变更、加密升级、风控策略调整而随时失效，作者不
+    保证其可用性、持续性或兼容性，也不承担更新、维护、修复的义务。
+8.3 在任何情况下，作者均不对因使用或无法使用本软件而产生的任何直接、间接、
+    偶然、特殊、惩罚性或后果性损害（包括但不限于数据丢失、利润损失、商誉
+    损失、第三方索赔、行政处罚）承担任何责任，即使作者已被告知该等损害的可能。
+
+════════════════════════════════════════
+第九条 违约、终止与追责
+════════════════════════════════════════
+
+9.1 你一旦违反本协议任何条款，本协议授予你的全部许可立即自动终止，无需作者
+    另行通知；实施商业使用或交易行为之日起，相关授权视为自始不存在。
+9.2 许可终止后，你应立即停止一切使用与传播行为，并删除、销毁本软件及其全部
+    修改版本、衍生作品、分发包、部署实例与备份。
+9.3 作者有权就已发生的违约或侵权行为依法主张停止侵害、消除影响、赔礼道歉、
+    赔偿损失，并主张为维权支出的律师费、诉讼费、保全费、公证费、取证费等
+    合理费用；构成不正当竞争的，作者有权依《中华人民共和国反不正当竞争法》
+    另行主张权利。
+9.4 本条不限制作者依法享有的其他救济途径。
+
+════════════════════════════════════════
+第十条 其他
+════════════════════════════════════════
+
+10.1 本协议适用中华人民共和国法律（不含冲突规范）。
+10.2 因本协议引起的或与之相关的争议，双方应友好协商解决；协商不成的，任何
+     一方均可向作者住所地有管辖权的人民法院提起诉讼。
+10.3 本协议任何条款被认定无效或不可执行的，不影响其余条款的效力。
+10.4 作者保留在未来版本中修订本协议的权利；修订后的协议自仓库发布之日起对
+     后续使用者生效，已发生的行为按行为时有效的版本认定。
+10.5 本协议以中文文本为准；下方英文译文仅为便于理解，如中英文存在歧义，以
+     中文文本为准。
+
+════════════════════════════════════════
+ENGLISH TRANSLATION (for reference only; the Chinese text governs)
+════════════════════════════════════════
+
+NonCommercial & No-Transaction License v2.0
+
+This repository is source-visible, NOT open source: it grants no rights recognised
+by the OSI. All rights not expressly granted are reserved by the author.
+
+Subject to full compliance with these terms, you receive a free, non-exclusive,
+non-transferable, non-sublicensable, revocable licence to use the software SOLELY
+for personal, non-commercial learning and technical exchange: you may read and
+study the source, modify it for personal study, run it locally for yourself, and
+share the source free of charge with specific individuals provided that (i) this
+full licence is passed along unmodified, (ii) the copyright notice and author
+attribution (jiuhunwl / JH-Ahua, https://github.com/jiuhunwl/short_videos) are kept,
+(iii) modifications are indicated, and (iv) no consideration of any kind is asked
+or any condition such as following, joining groups, sharing, referrals, tips or
+sponsorship is attached. You may also make a voluntary, gratuitous donation or tip
+to the author to express support, as provided in Clause 6. Anything not expressly
+permitted is prohibited.
+
+Any commercial use whatsoever is banned, including selling, reselling, renting,
+licensing, bundling into paid products/services/courses, deploying as a paid API,
+SaaS, mini program, app or website, monetising through ads, memberships,
+subscriptions, billing, traffic revenue, commissions or tips, internal business
+use, commercial project delivery, outsourcing, building a competing commercial
+product, paid support/deployment services, and commercial-scale scraping.
+
+Any transaction of any kind is banned, whether or not money is involved: sale,
+auction, barter, pledge, capital contribution, use as collateral or valuation,
+offering the software on marketplaces or paid communities, exchanging it for
+money, goods, services, traffic, data, points, credits, memberships, coupons,
+equity, referrals or any other benefit, using it as a giveaway, bundling,
+promotional or distribution vehicle, or pretending to offer it free while
+attaching conditions or indirect gain. Facilitating, hosting or tolerating such
+conduct for any benefit is equally prohibited, and circumventing these terms via
+third parties, affiliates or shell accounts is prohibited. Clause 4 does NOT apply
+to (1) gratuitous donations/tips given to the author to express support without
+requiring any return or licence, or (2) the author's documentation advertising and
+sponsorship arrangements under Clause 6. No commercial licence, paid permission or
+transaction channel is offered; any transaction is void and grants no licence.
+
+Clause 6 — Author's revenue: gratuitous donations and documentation advertising:
+the author may, as copyright owner, accept gratuitous donations/tips and run
+advertising or sponsorship placements in this repository's documentation, README,
+project homepage, announcements and display areas, keeping all revenue. Donations
+and tips are gratuitous gifts: they acquire no licence, source delivery, deployment
+or support, nor any commercial right, and do not constitute a transaction; if such
+a payment is made conditional on receiving a licence, deployment or any return, it
+falls under Clause 4. Advertising and sponsorship buy only display exposure in the
+author's own documentation and do not grant the advertiser, sponsor or any third
+party any right to use, copy, modify, deploy, distribute or commercially exploit
+the software, nor waive Clause 3 or 4. Sponsors, advertisers and donors obtain no
+licence, priority, exclusivity or control, and may not demand a commercial licence
+from the author; sponsor lists and ads are acknowledgements only. No one other
+than the author may solicit donations, sponsorship or advertising in the name of
+this project; doing so without written authorisation is unauthorised and the
+author reserves all remedies. Any act disguised as donation, advertising or
+sponsorship that is in substance commercial use or a transaction remains governed
+by Clauses 3 and 4.
+
+The software merely provides technical implementation and API examples and does
+not store or distribute any third-party platform content; rights in parsed
+content belong to the original platforms and rights holders. Users must ensure
+they have all necessary authorisation and comply with applicable laws and
+platform terms, and must not use the software for any unlawful purpose.
+
+The software is provided "AS IS", without any warranty, and the author shall not
+be liable for any damages arising from its use. Any breach automatically
+terminates your licence without notice; you must cease all use and delete all
+copies. The author reserves the right to claim cessation, damages, costs and
+other remedies, and to act under anti-unfair-competition law where applicable.
+Chinese law governs; disputes are heard by the competent court at the author's
+domicile. The Chinese text prevails over this translation.

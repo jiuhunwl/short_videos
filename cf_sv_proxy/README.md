@@ -143,7 +143,7 @@ curl -L -o weibo.mp4 "https://xxx.workers.dev/?proxyurl=<base64>&type=weibo"
 
 ## 📄 许可证
 
-遵循本仓库 [MIT 许可证](../LICENSE)。
+遵循本仓库 [非商业禁止交易许可协议 v2.0](../LICENSE)：**完全禁止任何商业使用与任何形式的交易，仅限无偿学习交流**。
 
 ---
 

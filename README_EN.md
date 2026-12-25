@@ -4,7 +4,7 @@
   <p><em>Multi-platform parsing · Cookie-free · Watermark-free direct links · Ready to deploy</em></p>
   <div>
     <a href="https://github.com/jiuhunwl/short_videos/blob/main/LICENSE">
-      <img src="https://img.shields.io/github/license/jiuhunwl/short_videos" alt="License" />
+      <img src="https://img.shields.io/badge/License-No--Commercial%20%C2%B7%20No--Transaction-red" alt="License: No Commercial Use · No Transaction" />
     </a>
     <a href="https://php.net">
       <img src="https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=flat&logo=php&logoColor=white" alt="PHP Version" />
@@ -16,7 +16,6 @@
   <br/>
   <p>
     <a href="#-about">About</a> •
-    <a href="#-recent-updates">Recent Updates</a> •
     <a href="#-important-notice">Important Notice</a> •
     <a href="#-features">Features</a> •
     <a href="#-supported-platforms">Platforms</a> •
@@ -26,6 +25,7 @@
     <a href="#-api-reference">API Reference</a> •
     <a href="#-ecosystem">Ecosystem</a> •
     <a href="#-contributing">Contributing</a> •
+    <a href="#-license">License</a> •
     <a href="#-contact">Contact</a>
   </p>
 </div>
@@ -55,38 +55,48 @@ This tool parses share links from major short video platforms and returns waterm
 
 ---
 
-## 🆕 Recent Updates
-
-### Douyin Play Count Statistics
-
-- The detail API now picks `aid` by content type: videos prefer `aid=392139` (returns the real `play_count`), while galleries/live photos fall back to `aid=6383` (keeps gallery originals and live-photo data complete).
-- Parsing results now include `data.extra.statistics` with `play_count`, `digg_count`, `comment_count`, `share_count`, `collect_count`, returned when available upstream.
-- Both the PHP edition and the Cloudflare Workers edition are updated.
-
-### Doubao Original-Quality Integration
-
-- The Doubao directory is consolidated into one entry + one implementation: `api/doubao/api.php` + `api/doubao/DoubaoParser.php`; see [api/doubao/README.md](api/doubao/README.md) for the flow diagram.
-- Supports conversation share links / `share_id` / direct video share links, automatically routing to the `alice`, `snapshot` and `im` share APIs.
-- Chat original images: extracts watermark-free originals such as `image_ori_raw`, deduplicated and ranked by template score.
-- Original video: only uses the `fplay + parameter rewrite (force_fids=original) + qAAB decryption` path, accepts only `quality=original`, and re-checks watermark markers after decryption — watermarked URLs are never returned.
-- Uses `fallback_api` directly when present in share data; direct video share links require either Cookie or `x-tt-token-supplement` in `api.php`.
-
----
-
 ## 📢 Important Notice
 
-This project is open-source software under the MIT License. Any individual or organization may use, modify, and
-distribute the source code in compliance with the license terms and applicable laws and regulations.
+**This is a source-visible project, NOT open source.** It is licensed under the
+**NonCommercial & No-Transaction License v2.0**: **all commercial use is strictly prohibited, all transactions of any
+kind (including disguised ones) are strictly prohibited, and use is limited to free personal learning and exchange.**
+
+- **Permitted (exhaustive list)**: reading and studying the source; modifying it for personal study; running and
+  debugging it locally; sharing the source free of charge with classmates/friends (must pass on the full licence, keep
+  the copyright notice and attribution, state modifications, and attach no conditions of any kind); brief quotation in
+  papers or teaching with attribution.
+- **Prohibited (commercial use)**: selling, reselling, renting, licensing, transferring; bundling into paid software,
+  services, courses, communities or plugins; deploying as a paid API / SaaS / mini program / website / app; monetising
+  via memberships, subscriptions, per-call billing, ads, traffic revenue, commissions or tips; connecting to billing
+  systems for business; internal business operations, project delivery, outsourcing, competing products; paid
+  deployment or support; commercial scraping; for-profit contests, bidding, fundraising or roadshows.
+- **Prohibited (any transaction, including disguised)**: sale, auction, lease, pledge, capital contribution, equity,
+  valuation; any paid contract; offering on e-commerce/second-hand/source-code sites or paid communities; exchanging
+  for money, goods, services, traffic, data, points, compute, memberships, equity, referrals, promotion resources or
+  sponsorship; use as a giveaway, bundle, traffic-bait or lottery prize; offering it "free" while requiring follows,
+  group joins, reposts, referrals, paid group entry or tips; tolerating others doing any of the above on your platform
+  for any benefit; circumventing via third parties, affiliates, sock-puppet accounts or repackaging.
+- **No commercial licensing channel**: this licence grants no commercial rights and offers no purchasable licence or
+  transaction channel; any transaction is void and grants no authorisation. All rights not expressly granted are
+  reserved. Anyone claiming to sell, broker or transfer licences on the author's behalf acts without authority.
+- **Carve-out (author's revenue, Clause 6)**: (1) anyone may make a voluntary **gratuitous donation or tip** to the
+  author — purely as a token of support, acquiring no licence, source delivery, deployment or return, and not a
+  transaction; (2) the author may run **advertising and sponsorship placements** in this repository's documentation,
+  README, project homepage and display areas and keep all revenue. Ads and sponsorships buy display exposure only
+  and grant the advertiser/sponsor no right to use or commercially exploit the software, nor do they waive the
+  no-commercial-use or no-transaction clauses; anything demanded under the name of "donation/sponsorship" in exchange
+  for a licence, deployment or return is still treated as a transaction.
 
 This project is provided for technical research and API demonstration purposes only. **The code is for learning,
 communication, and technical testing only, and must not be used for any illegal activities.**
 
 All rights and interests related to parsed content (including but not limited to videos, image collections, music,
-and other media assets) belong to the original platforms and rightful owners/authors.
+and other media assets) belong to the original platforms and rightful owners/authors. This project does not store or
+distribute any platform content.
 
 Users are solely responsible for obtaining necessary permissions and ensuring lawful, compliant, and reasonable use
 of any parsed content. Any direct or indirect consequences arising from the use of this project shall be borne by the
-user.
+user. The binding terms are in [LICENSE](LICENSE) (Chinese text prevails; English translation for reference).
 
 If any rights holder believes there is infringement or improper use, please contact us and we will cooperate promptly.
 
@@ -127,7 +137,7 @@ If any rights holder believes there is infringement or improper use, please cont
 | **Zuiyou** | `api/zuiyou.php` | Watermark-free video, cover, author info | Cookie-free | ✅ Active |
 | **NetEase Cloud Music** | `api/wyy.py` (Python/Flask) | Song direct-link parsing | Cookie-free | ✅ Active |
 | **Doubao AI** Video/Chat Images | `api/doubao/api.php` | Chat original images, watermark-free original videos (`quality=original`); direct video shares need Cookie or `x-tt-token-supplement` | Optional credential | ✅ Active |
-| **Jimeng AI** Video | `api/jimengai/index.php` | Watermark-free AI-generated video links | Cookie-free | ✅ Active |
+| **Jimeng AI** Video/Image | `api/jimengai/index.php` | Video/image detail, watermark-free original (preview_video, Cookie required), work statistics | Optional Cookie | ✅ Active |
 
 > If a direct video link returns **HTTP 403** (hotlink protection), proxy it through `api/svproxyurl.php` (PHP) or `cf_sv_proxy/worker.js` (Cloudflare Workers) — for the latter, see [cf_sv_proxy/README.md](cf_sv_proxy/README.md) for deployment and API docs.
 
@@ -154,7 +164,10 @@ short_videos/
 │   │   ├── api.php                 #   Single entry (credential config)
 │   │   ├── DoubaoParser.php        #   Core parser (share data / fplay / qAAB decrypt)
 │   │   └── README.md               #   Flow diagram and docs
-│   ├── jimengai/                   # Jimeng AI video
+│   ├── jimengai/                   # Jimeng AI (video/image parsing)
+│   │   ├── index.php               #   Single entry (Cookie config)
+│   │   ├── JimengParser.php        #   Core parser (detail + preview_video original)
+│   │   └── README.md               #   Flow diagram and docs
 │   ├── weibo.php / weibo_v.php     # Weibo (interface / spider)
 │   ├── toutiao.php                 # Toutiao
 │   ├── pipigx.php / ppxia.php      # Pipigx / Pipixia
@@ -168,7 +181,7 @@ short_videos/
 │   ├── 视频解析统一JSON格式3.0.md    #   Unified JSON format spec (Chinese)
 │   └── Unified-Video-Parsing-JSON-Format-3.0.md   #   Same spec (English)
 ├── README.md / README_EN.md        # Documentation
-└── LICENSE                         # MIT License
+├── LICENSE                         # NonCommercial & No-Transaction License v2.0 (no commercial use, no transactions)
 ```
 
 ---
@@ -334,6 +347,8 @@ This project's parsing APIs can be deployed alongside the open-source **bugpkapi
 
 **How it links**: deploy this project as an upstream parsing service (`api/sv.php` aggregate entry or individual platform endpoints), configure those endpoints as parsing upstreams in the bugpkapi admin panel, and expose the billing gateway externally. Request and response payloads follow the [Unified Video Parsing JSON Format 3.0](docs/Unified-Video-Parsing-JSON-Format-3.0.md).
 
+> ⚠️ This project is licensed under the NonCommercial & No-Transaction License v2.0 — **all commercial use and all transactions of any kind are prohibited**. The bugpkapi integration is a technical architecture example only and grants no licence or authorisation; no one may conduct commercial business on that basis. See [License](#-license).
+
 **Related repositories** (docs and deployment guide: [bugpkapi-new-docs](https://github.com/jiuhunwl/bugpkapi-new-docs)):
 
 | Repository | Description | License |
@@ -358,7 +373,28 @@ Contributions are welcome! Please feel free to submit issues and pull requests.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **NonCommercial & No-Transaction License v2.0** — **all commercial use and all
+transactions of any kind are prohibited; free personal learning and exchange only**. Full binding text:
+[LICENSE](LICENSE) (Chinese text prevails, English translation for reference).
+
+| Action | Allowed | Clause |
+|--------|:---:|--------|
+| Personal reading, study, research of the source | ✅ | 2.1 |
+| Modify for personal study, run locally | ✅ | 2.2 / 2.3 |
+| Share free of charge with classmates/friends (keep full licence and attribution, note changes, no conditions) | ✅ | 2.4 |
+| Brief quotation in papers/teaching with attribution | ✅ | 2.5 |
+| Voluntary gratuitous donation/tip to the author (no licence or return) | ✅ | 2.6 / 6.2 |
+| Author's documentation ads, sponsorship placements, sponsor list | ✅ | 6.1 / 6.3 (author only) |
+| Demanding a licence, deployment, return or traffic in the name of donation/sponsorship | ❌ | 6.2 (last part), 6.6 → Clause 4 |
+| Third parties fundraising, selling sponsorships or collecting tips in the project's name | ❌ | 6.5 |
+| Any commercial use (paid API/SaaS, resale, ad revenue, business operations, outsourcing, etc.) | ❌ | 3 |
+| Any transaction (sale, auction, lease, pledge, capital contribution, barter, exchange for points/memberships/traffic etc.) | ❌ | 4 |
+| Disguised transactions ("free" but requiring follows, group joins, reposts, referrals, paid entry, tips) | ❌ | 4.6 / 4.8 |
+| Removing attribution, impersonating the author, selling or brokering licences in the author's name | ❌ | 2.4 / 5.4 |
+| Illegal use (infringement, illicit scraping, system disruption, etc.) | ❌ | 6 |
+
+> "Anything not expressly granted is prohibited." There is no commercial licensing or paid-permission channel; any
+> transaction is void. The author reserves all rights not expressly granted and all remedies for breach or infringement.
 
 ---
 
@@ -377,6 +413,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 💖 Sponsorship Support
 
 If you find this project helpful, please consider supporting our work:
+
+> Donations and tips are **gratuitous gifts** — a token of support only. They do not acquire any licence, source
+> delivery, deployment or commercial right; see Clause 6 of [LICENSE](LICENSE). Ad slots and sponsor listings in the
+> documentation are acknowledgements only and carry no software licence.
 
 <div align="center">
   <table style="border-collapse: collapse; margin: 30px auto;">
